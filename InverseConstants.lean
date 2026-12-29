@@ -8,3 +8,4 @@ public import InverseConstants.Law
 public import InverseConstants.Area
 public import InverseConstants.DiskValue
 public import InverseConstants.DiskPotential
+public import InverseConstants.DiskLower
