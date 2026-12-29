@@ -118,14 +118,6 @@ lemma exists_dMinus_sideBound (hk : 0 < k) (hε : 0 < ε) :
   rw [Real.dist_eq] at this
   linarith [(abs_lt.1 this).2]
 
-open scoped Pointwise in
-lemma halfOsc_neg {ι : Type*} (z : ι → ℝ) : halfOsc (fun i => -z i) = halfOsc z := by
-  have hr : range (fun i => -z i) = -range z := by
-    ext x; simp only [mem_range, Set.mem_neg]; exact exists_congr fun i => neg_eq_iff_eq_neg
-  have h1 : ⨆ i, -z i = -⨅ i, z i := by rw [iSup, hr, Real.sSup_neg]; rfl
-  have h2 : ⨅ i, -z i = -⨆ i, z i := by rw [iInf, hr, Real.sInf_neg]; rfl
-  rw [halfOsc, halfOsc, h1, h2]; ring
-
 variable [Fintype ι] [DecidableEq ι]
 
 /-- The constant of the errors of the order of the exponent. -/
