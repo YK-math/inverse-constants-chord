@@ -2,9 +2,9 @@
 version: "v0.4"
 
 project:
-  name: "Three infima for mixtures of planar cone chord measures"
+  name: "Three infima for mixtures of planar cone chord measures: a partial formalization assuming the logarithmic Brunn-Minkowski inequality"
   description: >-
-    Assuming the logarithmic Brunn-Minkowski inequality for the planar chord integrals I_q, 1 <= q <= 3, the best constant in
+    Partial formalization. Assuming the logarithmic Brunn-Minkowski inequality for the planar chord integrals I_q, 1 <= q <= 3, the best constant in
     a total variation inverse estimate for averaged normalized cone chord measures equals the best constant of a midpoint
     estimate and the smallest second variation over polygons. The first variation of the averaged logarithmic chord
     integral and its second derivative on polygons are proved without a hypothesis.

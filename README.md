@@ -1,4 +1,4 @@
-# Three infima for mixtures of planar cone chord measures
+# Three infima for mixtures of planar cone chord measures: a partial formalization assuming the logarithmic Brunn–Minkowski inequality
 
 A Lean 4 proof that the best constant of an inverse estimate in total variation for planar cone chord measures equals the best
 constant of a midpoint estimate and the smallest second variation over polygons. **The logarithmic Brunn–Minkowski inequality
