@@ -190,10 +190,11 @@ theorem curv_ge_degree (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h
       _ ≤ _ := by gcongr; linarith
 
 /-- Every polygon can be normalized without changing the second variation. -/
-lemma exists_normalized {Φ : Set Plane → ℝ} {η : Set Plane → Measure Dir} (HΦ : LogFunctional Φ η) (hk : 0 < k) (hkκ : k ≤ κ)
+lemma exists_normalized_all (hk : 0 < k) (hkκ : k ≤ κ)
     (hκ1 : κ < 1) (hP : IsPolygon u c) (hr : StrictRound κ (wulff u c)) (hz : halfOsc z = 1) :
     ∃ (s a : ℝ), PolygonData u (fun i => c i + s) (fun i => z i - a) k ∧ StrictRound κ (wulff u fun i => c i + s) ∧
-      curv Φ u (fun i => c i + s) (fun i => z i - a) = curv Φ u c z := by
+      ∀ {Φ : Set Plane → ℝ} {η : Set Plane → Measure Dir}, LogFunctional Φ η →
+        curv Φ u (fun i => c i + s) (fun i => z i - a) = curv Φ u c z := by
   have hne := nonempty_of_halfOsc hz
   have hK := hP.isBody
   obtain ⟨θ, -, hθ, -, -⟩ := exists_extreme hK.continuous_supp
@@ -233,7 +234,15 @@ lemma exists_normalized {Φ : Set Plane → ℝ} {η : Set Plane → Measure Dir
   · rw [halfOsc_sub_const, hz]
   · intro l
     rw [abs_le]; constructor <;> linarith [hi l, hj l]
-  · rw [HΦ.curv_add hP, HΦ.curv_sub_const hP]
+  · intro Φ η HΦ
+    rw [HΦ.curv_add hP, HΦ.curv_sub_const hP]
+
+lemma exists_normalized {Φ : Set Plane → ℝ} {η : Set Plane → Measure Dir} (HΦ : LogFunctional Φ η) (hk : 0 < k) (hkκ : k ≤ κ)
+    (hκ1 : κ < 1) (hP : IsPolygon u c) (hr : StrictRound κ (wulff u c)) (hz : halfOsc z = 1) :
+    ∃ (s a : ℝ), PolygonData u (fun i => c i + s) (fun i => z i - a) k ∧ StrictRound κ (wulff u fun i => c i + s) ∧
+      curv Φ u (fun i => c i + s) (fun i => z i - a) = curv Φ u c z := by
+  obtain ⟨s, a, H, h, e⟩ := exists_normalized_all hk hkκ hκ1 hP hr hz
+  exact ⟨s, a, H, h, e HΦ⟩
 
 /-- **The lower half of the degree formula for a single exponent.** -/
 theorem exists_le_bestConst_single (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4)
