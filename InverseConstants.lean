@@ -36,3 +36,12 @@ public import InverseConstants.NearDiskLimit
 public import InverseConstants.EdgeLength
 public import InverseConstants.AreaDegree
 public import InverseConstants.AreaUpper
+public import InverseConstants.TwoPoint
+public import InverseConstants.Stretch
+public import InverseConstants.StretchWeight
+public import InverseConstants.StretchInt
+public import InverseConstants.StretchSmall
+public import InverseConstants.StretchSecond
+public import InverseConstants.CutSquare
+public import InverseConstants.OneExponentUpper
+public import InverseConstants.OneExponentBound
