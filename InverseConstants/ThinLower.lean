@@ -33,11 +33,11 @@ lemma IsPolygon.add_const {ι : Type} [Fintype ι] {u : ι → Dir} {c : ι → 
 
 -- The constants of the estimate are long.
 set_option maxHeartbeats 1000000 in
-/-- **The lower bound for the polygons whose area functional has a large second variation.** -/
-theorem exists_curv_ge_large (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4) (hE₀ : 0 < E₀) :
-    ∃ m > 0, ∃ e₀ > 0, ∀ (e : ℝ) (q : Icc (1 : ℝ) 3), (q : ℝ) = 1 + e → 0 < e → e ≤ e₀ → ∀ κ, 0 < κ →
+/-- **The lower bound for the polygons whose area functional has a large second variation**, with a constant linear in that variation. -/
+theorem exists_curv_ge_large_lin (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4) :
+    ∃ m > 0, ∀ E₀ > 0, ∃ e₀ > 0, ∀ (e : ℝ) (q : Icc (1 : ℝ) 3), (q : ℝ) = 1 + e → 0 < e → e ≤ e₀ → ∀ κ, 0 < κ →
       ∀ (ι : Type) [Fintype ι] (u : ι → Dir) (c z : ι → ℝ), IsPolygon u c → halfOsc z = 1 → Round κ (wulff u c) → E₀ ≤ curv areaFun u c z →
-        m * κ ^ (1 - e) ≤ curv (logChord (ExpLaw.single q).law) u c z := by
+        m * E₀ * κ ^ (1 - e) ≤ curv (logChord (ExpLaw.single q).law) u c z := by
   have WI : 0 < wI (1 / 2) := wI_pos (by norm_num)
   set k : ℝ := 1 / 8 with hk
   have hk0 : 0 < k := by norm_num [hk]
@@ -49,8 +49,8 @@ theorem exists_curv_ge_large (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski
   have c30 : 0 ≤ c3 := by
     have := (momConst_pos (ω := 1) one_pos).le
     unfold varConst dirConst netConst at hc3; rw [hc3]; positivity
-  refine ⟨c1 * E₀ / (48 * wI (1 / 2)), by positivity, min (1 / 2) (min (c1 / 4 / (c3 + 1)) (c1 * E₀ / 4 / (c2 + 4 * c3))), by positivity,
-    fun e q hq he hee κ hκ ι _ u c z hP hz hr hE => ?_⟩
+  refine ⟨c1 / (48 * wI (1 / 2)), by positivity, fun E₀ hE₀ => ⟨min (1 / 2) (min (c1 / 4 / (c3 + 1)) (c1 * E₀ / 4 / (c2 + 4 * c3))), by positivity,
+    fun e q hq he hee κ hκ ι _ u c z hP hz hr hE => ?_⟩⟩
   classical
   have e1 : e ≤ 1 / 2 := hee.trans (min_le_left _ _)
   have e2 : e * c3 ≤ c1 / 4 := by
@@ -171,9 +171,16 @@ theorem exists_curv_ge_large (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski
     linarith
   rw [le_div_iff₀ yp] at M5
   have M6 : κ ^ (1 - e) ≤ y ^ (1 - e) := Real.rpow_le_rpow hκ.le k4 (by linarith)
-  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   have : c1 * E₀ * κ ^ (1 - e) ≤ c1 * E₀ * y ^ (1 - e) := by gcongr
   linarith
+
+theorem exists_curv_ge_large (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4) (hE₀ : 0 < E₀) :
+    ∃ m > 0, ∃ e₀ > 0, ∀ (e : ℝ) (q : Icc (1 : ℝ) 3), (q : ℝ) = 1 + e → 0 < e → e ≤ e₀ → ∀ κ, 0 < κ →
+      ∀ (ι : Type) [Fintype ι] (u : ι → Dir) (c z : ι → ℝ), IsPolygon u c → halfOsc z = 1 → Round κ (wulff u c) → E₀ ≤ curv areaFun u c z →
+        m * κ ^ (1 - e) ≤ curv (logChord (ExpLaw.single q).law) u c z := by
+  obtain ⟨m, hm, h⟩ := exists_curv_ge_large_lin hBM h4
+  exact ⟨m * E₀, by positivity, h E₀ hE₀⟩
 
 /-- **The lower end for thin bodies, uniform lower bound.** The volume inequality in dimension four is used for the polygons whose
 area functional does not have a small second variation. -/
