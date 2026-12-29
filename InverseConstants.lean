@@ -33,3 +33,6 @@ public import InverseConstants.TrigInt
 public import InverseConstants.GrowthOde
 public import InverseConstants.NearDiskUpper
 public import InverseConstants.NearDiskLimit
+public import InverseConstants.EdgeLength
+public import InverseConstants.AreaDegree
+public import InverseConstants.AreaUpper
