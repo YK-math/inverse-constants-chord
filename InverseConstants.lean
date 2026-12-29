@@ -19,3 +19,8 @@ public import InverseConstants.InterpEnergy
 public import InverseConstants.FarEnd
 public import InverseConstants.PolarSum
 public import InverseConstants.ChordAverage
+public import InverseConstants.KernelInt
+public import InverseConstants.EdgeLower
+public import InverseConstants.EdgeLowerSum
+public import InverseConstants.WeightSum
+public import InverseConstants.NearDisk
