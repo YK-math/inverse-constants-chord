@@ -50,6 +50,16 @@ Further theorems without a hypothesis:
 - Only the plane, only origin-symmetric bodies, only exponents in `[1, 3]`.
 - The measures are normalized to mass one. Nothing is claimed for unnormalized chord measures or for unknown laws `ν`.
 
+## Additional results that are not connected to the theorem
+
+The files `Moments.lean`, `LawSeparation.lean`, `DiskValue.lean`, `DiskKernel.lean` and `DiskPotential.lean` treat the quadratic form
+that is expected to describe the limit `κ → 1`. They prove, without the logarithmic Brunn–Minkowski hypothesis: the weight of this
+form at the frequency `j` (`diskForm_cos`); that the averages of the weights at the frequencies `2, 6, 10, …` determine the law `ν`
+between the end points (`lawSeparation`); and that the number `L(ν) = (2 ∑ 1 / C)⁻¹` formed from these averages is strictly concave
+in `ν` and strictly larger than the average of its values at single exponents, unless `ν` is identified with one exponent
+(`diskValue_strict`, `diskValue_gap`). **It is not proved here that `T_ν(κ)` tends to `L(ν)`**, nor that `L(ν)` is the infimum of the
+form over all velocities. So nothing about `T_ν(κ)` follows from these files.
+
 ## Relation to earlier work
 
 - E. Lutwak, D. Xi, D. Yang and G. Zhang, *Chord measures in integral geometry and their Minkowski problems*, Comm. Pure Appl.

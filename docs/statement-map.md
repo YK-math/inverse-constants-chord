@@ -20,5 +20,9 @@ of `Φ_ν` at `K`, and `δ` is half the oscillation of `log h_L - log h_K`. "Pro
 | Laws carried by `{1, 3}` have the same constant | `bestConst_endpoint` | proved |
 | Absorption of the negative error in the lower comparison of two laws (an inequality for real numbers) | `absorbLower` | proved, not used |
 | Comparison of the constants of different laws | none | not formalized |
+| The disk form at the frequency `j` is `diskCoeff j q`; its normalizing number is the potential of the disk | `diskForm_cos`, `disk_potential` | proved, not connected to `bestConst` |
+| The averaged coefficients at the frequencies `2, 6, 10, …` determine the law between the end points | `lawSeparation` | proved, not connected to `bestConst` |
+| The harmonic value of the coefficients is strictly concave in the law, and larger than the average over the exponents unless the law is identified with one exponent | `diskValue_strict`, `diskValue_gap` | proved, not connected to `bestConst` |
+| The limit of the constant for `κ → 1` is the harmonic value of the coefficients | none | not formalized |
 | Positivity, asymptotics for thin or nearly round bodies, extremal polygons | none | not formalized |
 | Proof of `LogBrunnMinkowski q` for any `q` | none | not formalized |
