@@ -24,3 +24,4 @@ public import InverseConstants.EdgeLower
 public import InverseConstants.EdgeLowerSum
 public import InverseConstants.WeightSum
 public import InverseConstants.NearDisk
+public import InverseConstants.NearDiskLaw
