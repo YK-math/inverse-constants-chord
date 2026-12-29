@@ -7,6 +7,7 @@ module
 
 public import InverseConstants.CompareLower
 public import InverseConstants.CompareUpper
+public import InverseConstants.OneExponentBound
 
 @[expose] public section
 
@@ -87,5 +88,27 @@ theorem exists_compare_two (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q
     have h4 : 0 ≤ l * deficitAt expTwo K L := le_trans (mul_nonneg l0 (mul_nonneg hc.le (add_nonneg D0 δ0))) c1
     have h5 : 0 ≤ c⁻¹ * ((1 - l) * D) := by positivity
     linarith
+
+/-- **The comparison for a law of the exponent.** The constants do not depend on the law. -/
+theorem exists_compare_law (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4) (hk : 0 < k) :
+    ∃ c > 0, ∃ C > 0, ∀ {K L : Set Plane}, IsBody K → IsBody L → Round k K → Round k L → ∀ P : ExpLaw,
+      c * (deficit areaFun K L + endDefect P * logDist K L ^ 2) ≤ deficit (logChord P.law) K L ∧
+        deficit (logChord P.law) K L ≤ C * (deficit areaFun K L + endDefect P * logDist K L ^ 2) := by
+  obtain ⟨c, hc, C, hC, h⟩ := exists_compare hBM h4 hk
+  refine ⟨c, hc, C, hC, fun {K L} hK hL rK rL P => ?_⟩
+  have i1 : Integrable (fun q : ℝ => deficit areaFun K L + (q - 1) * (3 - q) * logDist K L ^ 2) P.law :=
+    (integrable_const _).add ((integrable_endDefect P).mul_const _)
+  have e : ∀ a : ℝ, ∫ q, a * (deficit areaFun K L + (q - 1) * (3 - q) * logDist K L ^ 2) ∂P.law =
+      a * (deficit areaFun K L + endDefect P * logDist K L ^ 2) := fun a => by
+    rw [integral_const_mul, integral_add (integrable_const _) ((integrable_endDefect P).mul_const _), integral_mul_const]
+    simp [endDefect]
+  rw [deficit_logChord P hK hL, ← e c, ← e C]
+  constructor
+  · refine integral_mono_ae (i1.const_mul _) (integrable_deficit P hK hL) (P.mem.mono fun q hq => ?_)
+    have := (h hK hL rK rL (expProj q)).1
+    rwa [expProj_eq hq] at this
+  · refine integral_mono_ae (integrable_deficit P hK hL) (i1.const_mul _) (P.mem.mono fun q hq => ?_)
+    have := (h hK hL rK rL (expProj q)).2
+    rwa [expProj_eq hq] at this
 
 end InverseConstants
