@@ -130,13 +130,13 @@ theorem angMeas_le {p k c H : ℝ} (hp : 0 < p) (hpk : 1 + k ^ 2 ≤ p ^ 2) (hH 
     convert this using 1 <;> ring
 
 /-- The logarithmic ratio in the direction `ω`. -/
-noncomputable def logRatio (p k ω : ℝ) : ℝ := Real.log (p / |Real.tan ω + k|)
+noncomputable def angRatio (p k ω : ℝ) : ℝ := Real.log (p / |Real.tan ω + k|)
 
-lemma measurable_logRatio (p k : ℝ) : Measurable (logRatio p k) := by
+lemma measurable_angRatio (p k : ℝ) : Measurable (angRatio p k) := by
   have : Measurable Real.tan := by
     have e : Real.tan = fun x => Real.sin x / Real.cos x := funext Real.tan_eq_sin_div_cos
     rw [e]; exact Real.measurable_sin.div Real.measurable_cos
-  unfold logRatio; fun_prop
+  unfold angRatio; fun_prop
 
 lemma abs_log_div_le_iff {p x c : ℝ} (hp : 0 < p) (hx : 0 < x) : |Real.log (p / x)| ≤ c ↔ p * Real.exp (-c) ≤ x ∧ x ≤ p * Real.exp c := by
   rw [Real.log_div hp.ne' hx.ne', abs_le, ← Real.log_le_log_iff (by positivity) hx, ← Real.log_le_log_iff hx (by positivity),
@@ -157,11 +157,11 @@ lemma mem_Icc_arctan {a b ω : ℝ} (hω : ω ∈ Ioo (-(Real.pi / 2)) (Real.pi 
   rw [Real.arctan_strictMono.le_iff_le, Real.arctan_strictMono.le_iff_le]
 
 lemma le_dirMeas {p k c : ℝ} (hp : 0 < p) (hc : 0 ≤ c) :
-    ENNReal.ofReal (angMeas p k c) ≤ dirMeas {ω | |logRatio p k ω| ≤ c} := by
+    ENNReal.ofReal (angMeas p k c) ≤ dirMeas {ω | |angRatio p k ω| ≤ c} := by
   have hE : Real.exp (-c) ≤ Real.exp c := Real.exp_le_exp.2 (by linarith)
   have h0 : 0 < p * Real.exp (-c) := by positivity
   have h1 : p * Real.exp (-c) ≤ p * Real.exp c := by gcongr
-  have m : MeasurableSet {ω | |logRatio p k ω| ≤ c} := measurableSet_le (measurable_logRatio p k).abs measurable_const
+  have m : MeasurableSet {ω | |angRatio p k ω| ≤ c} := measurableSet_le (measurable_angRatio p k).abs measurable_const
   rw [dirMeas, Measure.restrict_apply m]
   have hd : Disjoint (Icc (Real.arctan (p * Real.exp (-c) - k)) (Real.arctan (p * Real.exp c - k)))
       (Icc (Real.arctan (-(p * Real.exp c + k))) (Real.arctan (-(p * Real.exp (-c) + k)))) := by
@@ -171,7 +171,7 @@ lemma le_dirMeas {p k c : ℝ} (hp : 0 < p) (hc : 0 ≤ c) :
     linarith
   have sub : Icc (Real.arctan (p * Real.exp (-c) - k)) (Real.arctan (p * Real.exp c - k)) ∪
       Icc (Real.arctan (-(p * Real.exp c + k))) (Real.arctan (-(p * Real.exp (-c) + k))) ⊆
-      {ω | |logRatio p k ω| ≤ c} ∩ Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
+      {ω | |angRatio p k ω| ≤ c} ∩ Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
     rintro ω (h | h)
     · have hω : ω ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
         ⟨(Real.neg_pi_div_two_lt_arctan _).trans_le h.1, h.2.trans_lt (Real.arctan_lt_pi_div_two _)⟩
@@ -196,12 +196,12 @@ lemma le_dirMeas {p k c : ℝ} (hp : 0 < p) (hc : 0 ≤ c) :
     linarith
 
 lemma dirMeas_le {H c : ℝ} (hH : 0 < H) (hc : 0 ≤ c) :
-    dirMeas {ω | |logRatio H 0 ω| ≤ c} ≤ ENNReal.ofReal (angMeas H 0 c) := by
+    dirMeas {ω | |angRatio H 0 ω| ≤ c} ≤ ENNReal.ofReal (angMeas H 0 c) := by
   have hE : Real.exp (-c) ≤ Real.exp c := Real.exp_le_exp.2 (by linarith)
   have h1 : H * Real.exp (-c) ≤ H * Real.exp c := by gcongr
-  have m : MeasurableSet {ω | |logRatio H 0 ω| ≤ c} := measurableSet_le (measurable_logRatio H 0).abs measurable_const
+  have m : MeasurableSet {ω | |angRatio H 0 ω| ≤ c} := measurableSet_le (measurable_angRatio H 0).abs measurable_const
   rw [dirMeas, Measure.restrict_apply m]
-  have sub : {ω | |logRatio H 0 ω| ≤ c} ∩ Ioo (-(Real.pi / 2)) (Real.pi / 2) ⊆ ({0} : Set ℝ) ∪
+  have sub : {ω | |angRatio H 0 ω| ≤ c} ∩ Ioo (-(Real.pi / 2)) (Real.pi / 2) ⊆ ({0} : Set ℝ) ∪
       (Icc (Real.arctan (H * Real.exp (-c))) (Real.arctan (H * Real.exp c)) ∪
       Icc (Real.arctan (-(H * Real.exp c))) (Real.arctan (-(H * Real.exp (-c))))) := by
     rintro ω ⟨h, hω⟩
@@ -226,14 +226,14 @@ lemma dirMeas_le {H c : ℝ} (hH : 0 < H) (hc : 0 ≤ c) :
     linarith
 
 /-- **The comparison of the averages.** -/
-theorem lintegral_logRatio_le {Ψ : ℝ → ℝ} (hc : Continuous Ψ) (he : ∀ v, Ψ (-v) = Ψ v) (ha : AntitoneOn Ψ (Ici 0)) (h0 : ∀ v, 0 ≤ Ψ v)
+theorem lintegral_angRatio_le {Ψ : ℝ → ℝ} (hc : Continuous Ψ) (he : ∀ v, Ψ (-v) = Ψ v) (ha : AntitoneOn Ψ (Ici 0)) (h0 : ∀ v, 0 ≤ Ψ v)
     {p k H : ℝ} (hp : 0 < p) (hpk : 1 + k ^ 2 ≤ p ^ 2) (hH : p ≤ H) :
-    ∫⁻ ω, ENNReal.ofReal (Ψ (logRatio H 0 ω)) ∂dirMeas ≤ ∫⁻ ω, ENNReal.ofReal (Ψ (logRatio p k ω)) ∂dirMeas := by
+    ∫⁻ ω, ENNReal.ofReal (Ψ (angRatio H 0 ω)) ∂dirMeas ≤ ∫⁻ ω, ENNReal.ofReal (Ψ (angRatio p k ω)) ∂dirMeas := by
   have ab : ∀ v, Ψ |v| = Ψ v := fun v => by rcases abs_choice v with h | h <;> rw [h]; exact he v
   have am : ∀ {u v : ℝ}, |u| ≤ |v| → Ψ v ≤ Ψ u := fun {u v} h => by
     rw [← ab u, ← ab v]; exact ha (abs_nonneg u) (abs_nonneg v) h
-  rw [lintegral_eq_lintegral_meas_le _ (ae_of_all _ fun ω => h0 _) (hc.measurable.comp (measurable_logRatio H 0)).aemeasurable,
-    lintegral_eq_lintegral_meas_le _ (ae_of_all _ fun ω => h0 _) (hc.measurable.comp (measurable_logRatio p k)).aemeasurable]
+  rw [lintegral_eq_lintegral_meas_le _ (ae_of_all _ fun ω => h0 _) (hc.measurable.comp (measurable_angRatio H 0)).aemeasurable,
+    lintegral_eq_lintegral_meas_le _ (ae_of_all _ fun ω => h0 _) (hc.measurable.comp (measurable_angRatio p k)).aemeasurable]
   refine lintegral_mono fun m => ?_
   set T : Set ℝ := {v | 0 ≤ v ∧ m ≤ Ψ v} with hT
   by_cases hne : T.Nonempty

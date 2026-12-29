@@ -91,7 +91,7 @@ lemma Frm.coef_le (F : Frm a b c m M) : a + |b| + c ≤ 3 * M := by
   linarith
 
 /-- The average over the directions. -/
-noncomputable def dirInt (p k t : ℝ) : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal (gdiff (2 * t) (logRatio p k ω)) ∂dirMeas
+noncomputable def dirInt (p k t : ℝ) : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal (gdiff (2 * t) (angRatio p k ω)) ∂dirMeas
 
 /-- The second difference of a function along the stretch. -/
 noncomputable def sdiff (f : Plane → ℝ) (t : ℝ) (v : Plane) : ℝ := f (stretch t v) + f (stretch (-t) v) - 2 * f v
@@ -167,7 +167,7 @@ theorem dbl_log_square (F : Frm a b c m M) (ht0 : 0 ≤ t) (ht : t ≤ 1 / 8) (h
     exact ENNReal.mul_ne_top (by norm_num) ENNReal.ofReal_ne_top hd.symm
   refine ⟨fin, ?_⟩
   have hr := congrArg ENNReal.toReal hd
-  rw [show (∫⁻ ω, ENNReal.ofReal (gdiff (2 * t) (logRatio (a / c) (b / c) ω)) ∂dirMeas) = dirInt (a / c) (b / c) t from rfl,
+  rw [show (∫⁻ ω, ENNReal.ofReal (gdiff (2 * t) (angRatio (a / c) (b / c) ω)) ∂dirMeas) = dirInt (a / c) (b / c) t from rfl,
     ENNReal.toReal_add (ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩) (ENNReal.mul_ne_top (by norm_num) fin),
     ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top, ENNReal.toReal_mul, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)] at hr

@@ -171,7 +171,7 @@ theorem sqEnergy_diff {a b c M t : ℝ} (ha : 0 < a) (hc : 0 < c) (ht : 0 ≤ t)
     (hM : 2 * (a + |b| + c) * Real.exp t ≤ Real.exp M) :
     sqEnergy (a * Real.exp t) (b * Real.exp (-t)) (c * Real.exp (-t)) M +
       sqEnergy (a * Real.exp (-t)) (b * Real.exp t) (c * Real.exp t) M +
-      16 * ∫⁻ ω, ENNReal.ofReal (gdiff (2 * t) (logRatio (a / c) (b / c) ω)) ∂dirMeas = 2 * sqEnergy a b c M := by
+      16 * ∫⁻ ω, ENNReal.ofReal (gdiff (2 * t) (angRatio (a / c) (b / c) ω)) ∂dirMeas = 2 * sqEnergy a b c M := by
   have hE := Real.exp_pos t
   have hE' := Real.exp_pos (-t)
   have h1 : (1 : ℝ) ≤ Real.exp t := Real.one_le_exp ht
@@ -185,8 +185,8 @@ theorem sqEnergy_diff {a b c M t : ℝ} (ha : 0 < a) (hc : 0 < c) (ht : 0 ≤ t)
   rw [p1, p2, p3]
   have mf : ∀ a b c : ℝ, Measurable fun ω : ℝ => ENNReal.ofReal (16 * M - formEnergy (a * Real.cos ω) (b * Real.cos ω + c * Real.sin ω)) :=
     fun a b c => by have ml := Real.measurable_log; unfold formEnergy lg₄; fun_prop
-  have mg : Measurable fun ω => ENNReal.ofReal (gdiff (2 * t) (logRatio (a / c) (b / c) ω)) :=
-    ((continuous_gdiff _).measurable.comp (measurable_logRatio _ _)).ennreal_ofReal
+  have mg : Measurable fun ω => ENNReal.ofReal (gdiff (2 * t) (angRatio (a / c) (b / c) ω)) :=
+    ((continuous_gdiff _).measurable.comp (measurable_angRatio _ _)).ennreal_ofReal
   have m12 : ∀ a b c a' b' c' : ℝ, Measurable fun ω : ℝ => ENNReal.ofReal (16 * M - formEnergy (a * Real.cos ω) (b * Real.cos ω + c * Real.sin ω)) +
       ENNReal.ofReal (16 * M - formEnergy (a' * Real.cos ω) (b' * Real.cos ω + c' * Real.sin ω)) :=
     fun a b c a' b' c' => (mf a b c).add (mf a' b' c')
@@ -194,7 +194,7 @@ theorem sqEnergy_diff {a b c M t : ℝ} (ha : 0 < a) (hc : 0 < c) (ht : 0 ≤ t)
   refine lintegral_congr_ae ?_
   filter_upwards [q1, q2, q3, ae_restrict_mem measurableSet_Ioo] with ω r1 r2 r3 hω
   have hcos := Real.cos_pos_of_mem_Ioo hω
-  have hg := gdiff_nonneg (h := 2 * t) (by linarith) (logRatio (a / c) (b / c) ω)
+  have hg := gdiff_nonneg (h := 2 * t) (by linarith) (angRatio (a / c) (b / c) ω)
   rw [show (16 : ℝ≥0∞) = ENNReal.ofReal 16 by norm_num, show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num,
     ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_add (by linarith [r1.2.2]) (by linarith [r2.2.2]),
     ← ENNReal.ofReal_add (by linarith [r1.2.2, r2.2.2]) (by positivity)]
@@ -208,19 +208,19 @@ theorem sqEnergy_diff {a b c M t : ℝ} (ha : 0 < a) (hc : 0 < c) (ht : 0 ≤ t)
   have hEE : Real.exp t * Real.exp (-t) = 1 := by rw [← Real.exp_add]; simp
   have hX := r3.1
   have hY0 := r3.2.1
-  have hr : logRatio (a / c) (b / c) ω = Real.log |X / Y| := by
-    unfold logRatio
+  have hr : angRatio (a / c) (b / c) ω = Real.log |X / Y| := by
+    unfold angRatio
     rw [← abs_of_pos (show 0 < a / c by positivity), ← abs_div]
     congr 2
     rw [Real.tan_eq_sin_div_cos, div_add_div _ _ hcos.ne' hc.ne', div_div_div_eq, hY]
     have hne : Real.sin ω * c + Real.cos ω * b ≠ 0 := by intro h; apply hY0; rw [hY]; linarith
     rw [div_eq_div_iff (by positivity) hY0]
     simp only [X, hY]; ring
-  have r1' : Real.log |X * Real.exp t / (Y * Real.exp (-t))| = logRatio (a / c) (b / c) ω + 2 * t := by
+  have r1' : Real.log |X * Real.exp t / (Y * Real.exp (-t))| = angRatio (a / c) (b / c) ω + 2 * t := by
     rw [hr, show X * Real.exp t / (Y * Real.exp (-t)) = X / Y * Real.exp (2 * t) by
       rw [mul_div_mul_comm, ← Real.exp_sub]; congr 2; ring, abs_mul, abs_of_pos (Real.exp_pos (2 * t)),
       Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp]
-  have r2' : Real.log |X * Real.exp (-t) / (Y * Real.exp t)| = logRatio (a / c) (b / c) ω - 2 * t := by
+  have r2' : Real.log |X * Real.exp (-t) / (Y * Real.exp t)| = angRatio (a / c) (b / c) ω - 2 * t := by
     rw [hr, show X * Real.exp (-t) / (Y * Real.exp t) = X / Y * Real.exp (-(2 * t)) by
       rw [mul_div_mul_comm, ← Real.exp_sub]; congr 2; ring, abs_mul, abs_of_pos (Real.exp_pos (-(2 * t))),
       Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp]; ring

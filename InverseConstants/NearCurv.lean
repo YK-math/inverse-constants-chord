@@ -109,7 +109,7 @@ theorem exists_energy_second {m M D : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hD : 1 
     have t8 : t ≤ 1 / 8 := by linarith
     have fin := (dbl_log_square F t0.le t8 hD hDM).1
     have cmp : dirInt H 0 t ≤ dirInt (a / c) (b / c) t :=
-      lintegral_logRatio_le (continuous_gdiff _) (gdiff_neg _) (antitoneOn_gdiff (by positivity)) (gdiff_nonneg (by positivity)) hpc hk hH
+      lintegral_angRatio_le (continuous_gdiff _) (gdiff_neg _) (antitoneOn_gdiff (by positivity)) (gdiff_nonneg (by positivity)) hpc hk hH
     have fin' : dirInt H 0 t ≠ ⊤ := ne_top_of_le_ne_top fin cmp
     have h2 := dirInt_rect_ge hH0 t0.le t8 fin'
     have h3 := mul_le_mul_of_nonneg_left (ENNReal.toReal_mono fin cmp) (show 0 ≤ 16 / Real.pi by positivity)
