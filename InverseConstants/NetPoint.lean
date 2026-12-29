@@ -289,38 +289,39 @@ lemma eventually_cover (hM : 0 < M) (hMk : 4 * Real.pi ≤ k * M) (hd0 : d ≠ 0
   refine ⟨j, ?_⟩
   rw [dlen, dcut, ← smul_sub, wid1_smul, W, mul_zero]
 
-/-- The cuts in finitely many directions satisfy the assumptions of the averaging estimate. -/
-lemma eventually_cutFamily (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (hM : 0 < M) (hMk : 4 * Real.pi ≤ k * M) (hd0 : d ≠ 0)
-    (hd : ‖d‖ ≤ k / 4) : ∀ᶠ t in 𝓝[≠] (0 : ℝ), CutFamily α (edgeLen α u c) (fun i => Real.exp (c i)) (dvel z t) (dlen α u c z t)
-      (fun j : Fin M => edgeLen α u (cutC u c (turn M j d))) (fun j => dcut α u c z (turn M j d) t) (2 * ‖d‖ / k) 32 (netConst k)
+/-- The cuts by finitely many translations satisfy the assumptions of the averaging estimate. -/
+lemma eventually_cutFamily_of (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (hM : 0 < M) {dd : Fin M → Plane} {δ₀ : ℝ} (hdd : ∀ j, ‖dd j‖ ≤ δ₀)
+    (hδ₀ : δ₀ ≤ k / 4) (cov : ∀ᶠ t in 𝓝[≠] (0 : ℝ), ∀ᵐ θ : ℝ, ∃ j : Fin M, wid1 α (dlen α u c z t - dcut α u c z (dd j) t) θ = 0) : ∀ᶠ t in 𝓝[≠] (0 : ℝ), CutFamily α (edgeLen α u c) (fun i => Real.exp (c i)) (dvel z t) (dlen α u c z t)
+      (fun j : Fin M => edgeLen α u (cutC u c (dd j))) (fun j => dcut α u c z (dd j) t) (2 * δ₀ / k) 32 (netConst k)
       (3 / 8 * k ^ 2) k := by
   have hk := D.k_pos
   have hk1 := D.k_le
   have H := D.net
-  have hdj : ∀ j : Fin M, ‖turn M j d‖ ≤ k / 4 := fun j => by rw [LinearIsometryEquiv.norm_map]; exact hd
+  have hdj : ∀ j : Fin M, ‖dd j‖ ≤ k / 4 := fun j => (hdd j).trans hδ₀
+  have δ0 : 0 ≤ δ₀ := (norm_nonneg _).trans (hdd ⟨0, hM⟩)
   have ev2 : ∀ᶠ t in 𝓝 (0 : ℝ), 16 * |t| ≤ 1 := by
     have : Continuous fun t : ℝ => 16 * |t| := by fun_prop
     exact this.continuousAt.eventually (eventually_le_nhds (by simp))
-  have ev3 : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ (j : Fin M) i, edgeLen α u (cutC u (lineC c z t) (turn M j d)) i - edgeLen α u (cutC u c (turn M j d)) i = 0 ∨
-      wid α ((edgeLen α u (lineC c z t) - edgeLen α u c) - (edgeLen α u (cutC u (lineC c z t) (turn M j d)) -
-        edgeLen α u (cutC u c (turn M j d)))) (α i) = 0 :=
+  have ev3 : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ (j : Fin M) i, edgeLen α u (cutC u (lineC c z t) (dd j)) i - edgeLen α u (cutC u c (dd j)) i = 0 ∨
+      wid α ((edgeLen α u (lineC c z t) - edgeLen α u c) - (edgeLen α u (cutC u (lineC c z t) (dd j)) -
+        edgeLen α u (cutC u c (dd j)))) (α i) = 0 :=
     eventually_all.2 fun j => eventually_line (H.eventually_pol_eq_zero (D.cut_lt (hdj j)) D.poly) z
-  have ev4 : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ (j : Fin M) i, 0 < edgeLen α u (cutC u c (turn M j d)) i →
-      0 < edgeLen α u (cutC u (lineC c z t) (turn M j d)) i := by
+  have ev4 : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ (j : Fin M) i, 0 < edgeLen α u (cutC u c (dd j)) i →
+      0 < edgeLen α u (cutC u (lineC c z t) (dd j)) i := by
     refine eventually_all.2 fun j => eventually_all.2 fun i => ?_
-    by_cases h : 0 < edgeLen α u (cutC u c (turn M j d)) i
+    by_cases h : 0 < edgeLen α u (cutC u c (dd j)) i
     · have h1 := eventually_edgeLen_pos H.inj H.ang (fun c' => (H.congr c').bdd) h
       have h2 := (continuousAt_cutC fun i => (D.cut_lt (hdj j) i).le).eventually h1
       exact (eventually_line h2 z).mono fun t ht _ => ht
     · exact Eventually.of_forall fun t h' => absurd h' h
-  filter_upwards [D.eventually_cover hM hMk hd0 hd, ev2.filter_mono nhdsWithin_le_nhds, ev3.filter_mono nhdsWithin_le_nhds,
+  filter_upwards [cov, ev2.filter_mono nhdsWithin_le_nhds, ev3.filter_mono nhdsWithin_le_nhds,
     ev4.filter_mono nhdsWithin_le_nhds, (D.poly.eventually_wid_dlen D.ang z).filter_mono nhdsWithin_le_nhds,
     (eventually_line D.poly.eventually z).filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with t h1 h2 h3 h4 h5 h6 (h7 : t ≠ 0)
-  have sm : ∀ j : Fin M, dlen α u c z t - dcut α u c z (turn M j d) t = t⁻¹ • ((edgeLen α u (lineC c z t) - edgeLen α u c) -
-      (edgeLen α u (cutC u (lineC c z t) (turn M j d)) - edgeLen α u (cutC u c (turn M j d)))) := fun j => by
+  have sm : ∀ j : Fin M, dlen α u c z t - dcut α u c z (dd j) t = t⁻¹ • ((edgeLen α u (lineC c z t) - edgeLen α u c) -
+      (edgeLen α u (cutC u (lineC c z t) (dd j)) - edgeLen α u (cutC u c (dd j)))) := fun j => by
     rw [dlen, dcut, ← smul_sub]
-  have hle : ∀ (j : Fin M) i, proj (u i) (turn M j d) ≤ Real.exp (c i) := fun j i => (D.cut_lt (hdj j) i).le
-  have hle' : ∀ (j : Fin M) i, proj (u i) (turn M j d) ≤ Real.exp (lineC c z t i) := fun j => D.cut_line (hdj j) h2
+  have hle : ∀ (j : Fin M) i, proj (u i) (dd j) ≤ Real.exp (c i) := fun j i => (D.cut_lt (hdj j) i).le
+  have hle' : ∀ (j : Fin M) i, proj (u i) (dd j) ≤ Real.exp (lineC c z t i) := fun j => D.cut_line (hdj j) h2
   exact {
     M_pos := hM
     k_pos := hk
@@ -333,7 +334,9 @@ lemma eventually_cutFamily (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q
     len_le := fun j i => edgeLen_cutC_le H.ang H.bdd (hle j) i
     sum_len := fun j => by
       have := H.sum_sub_edgeLen_le hk D.ball ((hdj j).trans (by linarith)) D.le (hle j)
-      rwa [LinearIsometryEquiv.norm_map] at this
+      refine this.trans ?_
+      have := hdd j
+      gcongr
     wid_m := h5
     orth := fun j i => by
       rcases h3 j i with h | h
@@ -342,8 +345,8 @@ lemma eventually_cutFamily (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q
         rw [Pi.smul_apply, Pi.sub_apply, h, smul_zero]
       · right; rw [sm, wid_smul, h, mul_zero]
     active := fun j i hi => by
-      have H1 := H.congr (cutC u c (turn M j d))
-      have H2 := H.congr (cutC u (lineC c z t) (turn M j d))
+      have H1 := H.congr (cutC u c (dd j))
+      have H2 := H.congr (cutC u (lineC c z t) (dd j))
       have H3 := H.congr (lineC c z t)
       rw [sm, wid_smul, wid_sub, wid_sub, wid_sub, H.wid_ang, H1.wid_ang, H2.wid_ang, H3.wid_ang, H1.supp_eq hi, H2.supp_eq (h4 j i hi),
         ← D.exp_eq, ← h6.isBody.exp_logSupp, h6.logSupp_eq, exp_cutC (hle j i), exp_cutC (hle' j i)]
@@ -362,17 +365,26 @@ lemma eventually_cutFamily (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q
     area := D.area_ge hBM
     energy := D.energy_ge }
 
+/-- The cuts in finitely many directions satisfy the assumptions of the averaging estimate. -/
+lemma eventually_cutFamily (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (hM : 0 < M) (hMk : 4 * Real.pi ≤ k * M) (hd0 : d ≠ 0)
+    (hd : ‖d‖ ≤ k / 4) : ∀ᶠ t in 𝓝[≠] (0 : ℝ), CutFamily α (edgeLen α u c) (fun i => Real.exp (c i)) (dvel z t) (dlen α u c z t)
+      (fun j : Fin M => edgeLen α u (cutC u c (turn M j d))) (fun j => dcut α u c z (turn M j d) t) (2 * ‖d‖ / k) 32 (netConst k)
+      (3 / 8 * k ^ 2) k :=
+  D.eventually_cutFamily_of hBM hM (fun j => (LinearIsometryEquiv.norm_map _ _).le) hd (D.eventually_cover hM hMk hd0 hd)
+
 /-- The constants of the mean estimate. -/
 noncomputable def _root_.InverseConstants.gainConst (k : ℝ) (M : ℕ) : ℝ := 3 / 8 * k ^ 2 / (3 / 8 * k ^ 2 + 2 * (1 + M))
 
 noncomputable def _root_.InverseConstants.lossConst (k : ℝ) : ℝ := (6144 * netConst k + 4096 / k) * (2 / k)
 
-/-- **The mean over finitely many directions of the quadratic forms of the slices.** -/
-lemma eventually_mean_cutForm (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (hM : 0 < M) (hMk : 4 * Real.pi ≤ k * M) (hd0 : d ≠ 0)
-    (hd : ‖d‖ ≤ k / 4) (hη : 0 < η) : ∀ᶠ t in 𝓝[≠] (0 : ℝ), gainConst k M * ((volume (wulff u c)).toReal * curv areaFun u c z) -
-      lossConst k * ‖d‖ - η ≤ (M : ℝ)⁻¹ * ∑ j : Fin M, cutForm α u c z (turn M j d) t := by
+/-- **The mean over finitely many translations of the quadratic forms of the slices.** -/
+lemma eventually_mean_cutForm_of (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (hM : 0 < M) {dd : Fin M → Plane} {δ₀ : ℝ} (hdd : ∀ j, ‖dd j‖ ≤ δ₀)
+    (hd : δ₀ ≤ k / 4) (cov : ∀ᶠ t in 𝓝[≠] (0 : ℝ), ∀ᵐ θ : ℝ, ∃ j : Fin M, wid1 α (dlen α u c z t - dcut α u c z (dd j) t) θ = 0)
+    (hη : 0 < η) : ∀ᶠ t in 𝓝[≠] (0 : ℝ), gainConst k M * ((volume (wulff u c)).toReal * curv areaFun u c z) -
+      lossConst k * δ₀ - η ≤ (M : ℝ)⁻¹ * ∑ j : Fin M, cutForm α u c z (dd j) t := by
   have hk := D.k_pos
   have N0 := D.netConst_pos
+  have δ00 : 0 ≤ δ₀ := (norm_nonneg _).trans (hdd ⟨0, hM⟩)
   have M0 : (0 : ℝ) < M := by exact_mod_cast hM
   set K := 3 / 8 * k ^ 2 + 2 * (1 + (M : ℝ)) with hK
   have K0 : 0 < K := by positivity
@@ -387,10 +399,10 @@ lemma eventually_mean_cutForm (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowsk
   rw [e0] at B
   have L := (T.const_mul (gainConst k M)).sub ((B.pow 2).const_mul (2 * netConst k))
   rw [zero_pow two_ne_zero, mul_zero, sub_zero] at L
-  filter_upwards [D.eventually_cutFamily hBM hM hMk hd0 hd, L.eventually (eventually_gt_nhds (sub_lt_self _ hη))] with t F h1
+  filter_upwards [D.eventually_cutFamily_of hBM hM hdd hd cov, L.eventually (eventually_gt_nhds (sub_lt_self _ hη))] with t F h1
   have S := F.sum_ge
-  change 3 / 8 * k ^ 2 * (M * lenForm α u c z t) - _ ≤ K * ∑ j : Fin M, cutForm α u c z (turn M j d) t at S
-  set δ := 2 * ‖d‖ / k with hδ
+  change 3 / 8 * k ^ 2 * (M * lenForm α u c z t) - _ ≤ K * ∑ j : Fin M, cutForm α u c z (dd j) t at S
+  set δ := 2 * δ₀ / k with hδ
   have δ0 : 0 ≤ δ := by positivity
   have δ1 : δ ≤ 1 / 2 := by rw [hδ, div_le_iff₀ hk]; linarith
   have δ2 : δ ^ 2 ≤ δ / 2 := by nlinarith
@@ -398,16 +410,16 @@ lemma eventually_mean_cutForm (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowsk
   have b0 : 0 ≤ b := sq_nonneg _
   set E := netConst k * (2 * b + 12 * 32 ^ 2 * δ ^ 2) + 4 * 32 ^ 2 * δ / k with hE
   have E0 : 0 ≤ E := by positivity
-  have E1 : E ≤ 2 * netConst k * b + lossConst k * ‖d‖ := by
-    have : lossConst k * ‖d‖ = netConst k * (6144 * δ) + 4096 * δ / k := by rw [lossConst, hδ]; ring
+  have E1 : E ≤ 2 * netConst k * b + lossConst k * δ₀ := by
+    have : lossConst k * δ₀ = netConst k * (6144 * δ) + 4096 * δ / k := by rw [lossConst, hδ]; ring
     rw [this, hE]
     have := mul_le_mul_of_nonneg_left δ2 N0.le
     have e : 4 * 32 ^ 2 * δ / k = 4096 * δ / k := by norm_num
     rw [e]; nlinarith
-  have g1 : gainConst k M * lenForm α u c z t - E ≤ (M : ℝ)⁻¹ * ∑ j : Fin M, cutForm α u c z (turn M j d) t := by
+  have g1 : gainConst k M * lenForm α u c z t - E ≤ (M : ℝ)⁻¹ * ∑ j : Fin M, cutForm α u c z (dd j) t := by
     have e1 : gainConst k M * lenForm α u c z t - E = (M * K)⁻¹ * (3 / 8 * k ^ 2 * (M * lenForm α u c z t) - M * K * E) := by
       rw [gainConst, ← hK]; field_simp
-    have e2 : (M : ℝ)⁻¹ * ∑ j : Fin M, cutForm α u c z (turn M j d) t = (M * K)⁻¹ * (K * ∑ j : Fin M, cutForm α u c z (turn M j d) t) := by
+    have e2 : (M : ℝ)⁻¹ * ∑ j : Fin M, cutForm α u c z (dd j) t = (M * K)⁻¹ * (K * ∑ j : Fin M, cutForm α u c z (dd j) t) := by
       field_simp
     rw [e1, e2]
     refine mul_le_mul_of_nonneg_left (le_trans (sub_le_sub_left ?_ _) S) (by positivity)
@@ -415,6 +427,12 @@ lemma eventually_mean_cutForm (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowsk
     calc _ ≤ K * M * E := by gcongr
       _ = _ := by ring
   linarith
+
+/-- **The mean over finitely many directions of the quadratic forms of the slices.** -/
+lemma eventually_mean_cutForm (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (hM : 0 < M) (hMk : 4 * Real.pi ≤ k * M) (hd0 : d ≠ 0)
+    (hd : ‖d‖ ≤ k / 4) (hη : 0 < η) : ∀ᶠ t in 𝓝[≠] (0 : ℝ), gainConst k M * ((volume (wulff u c)).toReal * curv areaFun u c z) -
+      lossConst k * ‖d‖ - η ≤ (M : ℝ)⁻¹ * ∑ j : Fin M, cutForm α u c z (turn M j d) t :=
+  D.eventually_mean_cutForm_of hBM hM (fun j => (LinearIsometryEquiv.norm_map _ _).le) hd (D.eventually_cover hM hMk hd0 hd) hη
 
 /-- The mean over finitely many directions of the second differences of the areas of the slices. -/
 lemma eventually_mean_covR (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (hM : 0 < M) (hMk : 4 * Real.pi ≤ k * M) (hd0 : d ≠ 0)
