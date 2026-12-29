@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Three infima for mixtures of planar cone chord measures"
+  description: >-
+    Assuming the logarithmic Brunn-Minkowski inequality for the planar chord integrals I_q, 1 <= q <= 3, the best constant in
+    a total variation inverse estimate for averaged normalized cone chord measures equals the best constant of a midpoint
+    estimate and the smallest second variation over polygons. The first variation of the averaged logarithmic chord
+    integral and its second derivative on polygons are proved without a hypothesis.
+  authors:
+    - name: "Yoshitsugu Kojima"
+      github: "YK-math"
+      orcid: "0009-0001-7629-4055"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Yoshitsugu Kojima"
+
+classification:
+  arxiv: [math.MG]
+  msc2020: [52A40, 52A10, 53C65]
+
+sources:
+  - title: "Sharp inverse constants for mixtures of planar cone chord measures (unpublished notes)"
+    type: original-proof
+    relationship: other
+    note: >-
+      The result has not been presented elsewhere. Unpublished, unrefereed notes of the maintainer, generated with AI
+      systems. Only the equality of three infima and the dependence of the constant on the law are formalized here; the
+      comparison of different laws and the asymptotic statements of the notes are not.
+  - title: "Chord measures in integral geometry and their Minkowski problems"
+    type: paper
+    relationship: background
+    url: "https://doi.org/10.1002/cpa.22190"
+    note: "E. Lutwak, D. Xi, D. Yang and G. Zhang. Chord measures, cone chord measures and their variational formula."
+  - title: "The log-Brunn-Minkowski inequality"
+    type: paper
+    relationship: background
+    url: "https://doi.org/10.1016/j.aim.2012.07.015"
+    note: >-
+      K. J. Boroczky, E. Lutwak, D. Yang and G. Zhang. The planar inequality for the area, which is the hypothesis
+      LogBrunnMinkowski q at q = 1 and q = 3.
+  - title: >-
+      A unified approach to logarithmic Brunn-Minkowski inequalities and logarithmic Minkowski problems for geometric
+      functionals
+    type: paper
+    relationship: background
+    url: "https://arxiv.org/abs/2611.33043"
+    note: >-
+      Y. Liu, X. Lu and Q. Sun. Theorem 1.2 is the hypothesis LogBrunnMinkowski q for 1 < q < 3. It uses the logarithmic
+      Brunn-Minkowski inequality for volumes from an OpenAI preprint. Neither preprint has been checked here.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Partial formalization. The logarithmic Brunn-Minkowski inequality for chord integrals of all exponents in [1, 3] is an
+    explicit hypothesis (LogBrunnMinkowski) of threeInfima, bestConst_mul_le_pairing, bestConst_concave,
+    integrable_bestConst and integral_bestConst_le. The other compared theorems have no such hypothesis. Positivity and
+    asymptotics of the constant and the comparison of different laws are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Lean definitions, statements, and proofs; preparation of the Challenge, Solution, and metadata files
+  notes: >-
+    The informal notes, the Lean code, and this documentation were produced primarily by AI systems at the request of the
+    maintainer. No human expert has checked them.
+
+fidelity:
+  divergences: >-
+    Undirected normal directions are the circle of length pi, and the constraints are |x . u| <= h(u), so that all shapes are
+    origin-symmetric. The cone chord measure is not defined by a formula in the statements; it is characterized as the
+    first variation of the averaged logarithmic chord integral, and existence and uniqueness are proved. The total
+    variation norm is the total mass of the absolute variation, without the factor 1/2.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - "Claude (AI system)"
+  notes: >-
+    An AI system compared the formal statements with the informal theorem. No human expert has reviewed the work, and it
+    has not been peer reviewed.
+
+alignment:
+  namespace: InverseConstants
+  statements:
+    - source: "The three infima agree (under the logarithmic Brunn-Minkowski inequality for chord integrals)"
+      lean: "InverseConstants.threeInfima"
+      module: Solution
+      status: proved
+    - source: "Existence and uniqueness of the averaged normalized cone chord measure"
+      lean: "InverseConstants.existsUnique_firstVariation"
+      module: Solution
+      status: proved
+    - source: "Second differentiability on polygons"
+      lean: "InverseConstants.twiceDiffAt_polygon"
+      module: Solution
+      status: proved
+    - source: "Lower bound for the pairing (under the same hypothesis)"
+      lean: "InverseConstants.bestConst_mul_le_pairing"
+      module: Solution
+      status: proved
+    - source: "Concavity in the law (under the same hypothesis)"
+      lean: "InverseConstants.bestConst_concave"
+      module: Solution
+      status: proved
+    - source: "Average over the exponents, integrability and lower bound (under the same hypothesis)"
+      lean: "InverseConstants.integral_bestConst_le"
+      module: Solution
+      status: proved
+    - source: "Laws carried by the exponents 1 and 3 have the same constant"
+      lean: "InverseConstants.bestConst_endpoint"
+      module: Solution
+      status: proved
+
+acknowledgements: "Lean, Mathlib, and the Palomar submission template."

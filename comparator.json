@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "InverseConstants.IsBody.chordInt_one",
+    "InverseConstants.IsBody.chordInt_three",
+    "InverseConstants.logBrunnMinkowski_one_iff",
+    "InverseConstants.logBrunnMinkowski_three_iff",
+    "InverseConstants.existsUnique_firstVariation",
+    "InverseConstants.twiceDiffAt_polygon",
+    "InverseConstants.threeInfima",
+    "InverseConstants.bestConst_mul_le_pairing",
+    "InverseConstants.bestConst_concave",
+    "InverseConstants.integrable_bestConst",
+    "InverseConstants.integral_bestConst_le",
+    "InverseConstants.bestConst_endpoint"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
