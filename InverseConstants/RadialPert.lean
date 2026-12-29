@@ -70,16 +70,16 @@ lemma ray_pair_le {g : ℝ → ℝ} {a b b' M L ε η : ℝ} (hg : Continuous g)
   have s6 := mul_le_mul_of_nonneg_left s2 hL0
   linarith
 
-/-! ### The radius of a cell -/
+/-! ### The radius of a pcell -/
 
-/-- The value of a form of the cell. -/
+/-- The value of a form of the pcell. -/
 def fval {ι : Type} (p q : ι → ℝ) (k : ι) (x : Plane) : ℝ := p k * x 0 + q k * x 1
 
 lemma fval_smul {ι : Type} (p q : ι → ℝ) (k : ι) (a : ℝ) (x : Plane) : fval p q k (a • x) = a * fval p q k x := by
   simp [fval]; ring
 
 lemma exists_radius {ι : Type} [Fintype ι] {p q r : ι → ℝ} (hr : ∀ k, 0 < r k) {e : Plane} {k₀ : ι} (h : fval p q k₀ e ≠ 0) :
-    ∃ ρ > (0 : ℝ), (∀ a : ℝ, 0 ≤ a → (a • e ∈ cell p q r ↔ a ≤ ρ)) ∧ ∃ k, |fval p q k (ρ • e)| = r k := by
+    ∃ ρ > (0 : ℝ), (∀ a : ℝ, 0 ≤ a → (a • e ∈ pcell p q r ↔ a ≤ ρ)) ∧ ∃ k, |fval p q k (ρ • e)| = r k := by
   have : Nonempty ι := ⟨k₀⟩
   obtain ⟨k, hk⟩ := Finite.exists_max fun k => |fval p q k e| / r k
   have hm : 0 < |fval p q k e| / r k := lt_of_lt_of_le (div_pos (abs_pos.2 h) (hr k₀)) (hk k₀)
@@ -100,14 +100,14 @@ lemma exists_radius {ι : Type} [Fintype ι] {p q r : ι → ℝ} (hr : ∀ k, 0
     rw [fval_smul, abs_mul, abs_of_pos (inv_pos.2 hm), inv_div, div_mul_cancel₀ _ h1]
 
 lemma pulled_eq_cell {ι : Type} (p q y : ι → ℝ) (t : ℝ) :
-    pulled p q y t = cell (fun k => p k * Real.exp t) (fun k => q k * Real.exp (-t)) fun k => Real.exp (t * y k) := by
+    pulled p q y t = pcell (fun k => p k * Real.exp t) (fun k => q k * Real.exp (-t)) fun k => Real.exp (t * y k) := by
   ext x
   rw [mem_pulled]
   refine forall_congr' fun k => ?_
   ring_nf
 
-lemma isClosed_cell {ι : Type} (p q r : ι → ℝ) : IsClosed (cell p q r) := by
-  have : cell p q r = ⋂ k, {x : Plane | |p k * x 0 + q k * x 1| ≤ r k} := by ext x; simp [cell]
+lemma isClosed_cell {ι : Type} (p q r : ι → ℝ) : IsClosed (pcell p q r) := by
+  have : pcell p q r = ⋂ k, {x : Plane | |p k * x 0 + q k * x 1| ≤ r k} := by ext x; simp [pcell]
   rw [this]
   exact isClosed_iInter fun k => isClosed_le (by fun_prop) continuous_const
 

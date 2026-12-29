@@ -23,7 +23,7 @@ open Set Filter Topology MeasureTheory
 namespace InverseConstants
 
 /-- The convex set of the constraints `|p k * x 0 + q k * x 1| ≤ r k`. -/
-def cell {ι : Type} (p q r : ι → ℝ) : Set Plane := {x | ∀ k, |p k * x 0 + q k * x 1| ≤ r k}
+def pcell {ι : Type} (p q r : ι → ℝ) : Set Plane := {x | ∀ k, |p k * x 0 + q k * x 1| ≤ r k}
 
 /-- The forms and velocities are close to those of the square under the stretch. -/
 structure Near {ι : Type} (p q y : ι → ℝ) (s : ℝ) : Prop where
@@ -37,7 +37,7 @@ structure Near {ι : Type} (p q y : ι → ℝ) (s : ℝ) : Prop where
 
 /-- The body at time `t`, moved back by the stretch. -/
 noncomputable def pulled {ι : Type} (p q y : ι → ℝ) (t : ℝ) : Set Plane :=
-  stretch t ⁻¹' cell p q fun k => Real.exp (t * y k)
+  stretch t ⁻¹' pcell p q fun k => Real.exp (t * y k)
 
 /-- Near the edge the velocity of the stretch is almost constant. -/
 lemma abs_diff_le {a b P Q s : ℝ} (ha : |a| ≤ P) (hb : |b| ≤ Q) (h : P + Q ≤ 1 + 8 * s) (hv : 1 - 8 * s ≤ a + b) :
@@ -153,7 +153,7 @@ end Reals
 
 variable {ι : Type} {p q y : ι → ℝ} {s t : ℝ}
 
-lemma cell_neg {r : ι → ℝ} {x : Plane} (hx : x ∈ cell p q r) : -x ∈ cell p q r := fun k => by
+lemma cell_neg {r : ι → ℝ} {x : Plane} (hx : x ∈ pcell p q r) : -x ∈ pcell p q r := fun k => by
   have := hx k
   rw [← abs_neg] at this
   convert this using 2
@@ -165,8 +165,8 @@ lemma mem_pulled {x : Plane} : x ∈ pulled p q y t ↔
   simp only [stretch_zero_apply, stretch_one_apply]
   ring_nf
 
-lemma pulled_zero : pulled p q y 0 = cell p q fun _ => 1 := by
-  ext x; simp [mem_pulled, cell]
+lemma pulled_zero : pulled p q y 0 = pcell p q fun _ => 1 := by
+  ext x; simp [mem_pulled, pcell]
 
 namespace Near
 

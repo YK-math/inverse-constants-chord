@@ -37,12 +37,12 @@ noncomputable def cellEnergy (β D a b c : ℝ) (A : Set Plane) : ℝ := D ^ (-�
 theorem exists_energy_second {m M D : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hD : 1 ≤ D) (hDM : 16 * M ≤ D) :
     ∃ C, 0 ≤ C ∧ ∀ {ι : Type} {p q y : ι → ℝ} {s a b c β H κE κA : ℝ}, Finite ι → Near p q y s → 64 * s ≤ 5 → Frm a b c m M → 0 < β →
       β ≤ 1 / 2 → 1 + (b / c) ^ 2 ≤ (a / c) ^ 2 → a / c ≤ H →
-      Tendsto (fun t : ℝ => (Real.log (cellEnergy β D a b c (cell p q fun k => Real.exp (t * y k))) +
-        Real.log (cellEnergy β D a b c (cell p q fun k => Real.exp (-t * y k))) -
-        2 * Real.log (cellEnergy β D a b c (cell p q fun _ => 1))) / t ^ 2) (𝓝[>] 0) (𝓝 (-κE)) →
-      Tendsto (fun t : ℝ => (Real.log (volume.real (cell p q fun k => Real.exp (t * y k))) +
-        Real.log (volume.real (cell p q fun k => Real.exp (-t * y k))) -
-        2 * Real.log (volume.real (cell p q fun _ => 1))) / t ^ 2) (𝓝[>] 0) (𝓝 (-κA)) → 0 ≤ κA → κA ≤ s →
+      Tendsto (fun t : ℝ => (Real.log (cellEnergy β D a b c (pcell p q fun k => Real.exp (t * y k))) +
+        Real.log (cellEnergy β D a b c (pcell p q fun k => Real.exp (-t * y k))) -
+        2 * Real.log (cellEnergy β D a b c (pcell p q fun _ => 1))) / t ^ 2) (𝓝[>] 0) (𝓝 (-κE)) →
+      Tendsto (fun t : ℝ => (Real.log (volume.real (pcell p q fun k => Real.exp (t * y k))) +
+        Real.log (volume.real (pcell p q fun k => Real.exp (-t * y k))) -
+        2 * Real.log (volume.real (pcell p q fun _ => 1))) / t ^ 2) (𝓝[>] 0) (𝓝 (-κA)) → 0 ≤ κA → κA ≤ s →
       β * (4 * dPlus H - C * (s + β)) ≤ κE := by
   have hM : 0 < M := hm.trans_le hmM
   have hD0 : 0 < D := by linarith
@@ -75,10 +75,10 @@ theorem exists_energy_second {m M D : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hD : 1 
   have hd := dPlus_nonneg hH0
   have hd' := dPlus_le_half hH0
   have Kp : Ker (powKer β D a b c) Kc := ker_trKer (prof_pow hD hβ hβ1) F
-  have mP : ∀ r : ι → ℝ, MeasurableSet (cell p q r) := fun r => (isClosed_cell p q r).measurableSet
+  have mP : ∀ r : ι → ℝ, MeasurableSet (pcell p q r) := fun r => (isClosed_cell p q r).measurableSet
   have fnn : ∀ A, 0 ≤ dbl (powKer β D a b c) A := fun A => integral_nonneg fun x => integral_nonneg fun z => Kp.nonneg _
-  have hP4 : ∀ x ∈ cell p q fun _ => (1 : ℝ), ‖x‖ ≤ 4 := fun x hx => (norm_le_of_unitSq (N.cell_subset hx)).trans (by norm_num)
-  have f1 : dbl (powKer β D a b c) (cell p q fun _ => 1) ≤ C₁ :=
+  have hP4 : ∀ x ∈ pcell p q fun _ => (1 : ℝ), ‖x‖ ≤ 4 := fun x hx => (norm_le_of_unitSq (N.cell_subset hx)).trans (by norm_num)
+  have f1 : dbl (powKer β D a b c) (pcell p q fun _ => 1) ≤ C₁ :=
     (le_abs_self _).trans (abs_dbl_le (mP _) hP4 Kp.meas Kc0 fun v => by rw [abs_of_nonneg (Kp.nonneg v)]; exact Kp.le v)
   have d1 : D ^ (-β) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hD (by linarith)
   have d2 : D⁻¹ ≤ D ^ (-β) := by rw [← Real.rpow_neg_one]; exact Real.rpow_le_rpow_of_exponent_le hD (by linarith)
@@ -93,15 +93,15 @@ theorem exists_energy_second {m M D : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hD : 1 
     filter_upwards [self_mem_nhdsWithin, e s⁻¹ (inv_pos.2 hsp), e (16 * (M / m) ^ 2) (by positivity), e (160 * s) (by positivity)] with t h1 h2 h3 h4
     refine ⟨h1, ?_, h3, h4⟩
     rwa [inv_mul_le_iff₀ hsp, mul_one] at h2
-  have key : ∀ᶠ t : ℝ in 𝓝[>] 0, (Real.log (cellEnergy β D a b c (cell p q fun k => Real.exp (t * y k))) +
-        Real.log (cellEnergy β D a b c (cell p q fun k => Real.exp (-t * y k))) -
-        2 * Real.log (cellEnergy β D a b c (cell p q fun _ => 1))) / t ^ 2 ≤
-      2 * ((Real.log (volume.real (cell p q fun k => Real.exp (t * y k))) +
-        Real.log (volume.real (cell p q fun k => Real.exp (-t * y k))) -
-        2 * Real.log (volume.real (cell p q fun _ => 1))) / t ^ 2) +
-      β * (-(64 * dPlus H / Real.cosh (2 * t) ^ 2 / 16) + K * (s + β) + D * C₁ * (2 * |(Real.log (volume.real (cell p q fun k => Real.exp (t * y k))) +
-        Real.log (volume.real (cell p q fun k => Real.exp (-t * y k))) -
-        2 * Real.log (volume.real (cell p q fun _ => 1))) / t ^ 2|)) := by
+  have key : ∀ᶠ t : ℝ in 𝓝[>] 0, (Real.log (cellEnergy β D a b c (pcell p q fun k => Real.exp (t * y k))) +
+        Real.log (cellEnergy β D a b c (pcell p q fun k => Real.exp (-t * y k))) -
+        2 * Real.log (cellEnergy β D a b c (pcell p q fun _ => 1))) / t ^ 2 ≤
+      2 * ((Real.log (volume.real (pcell p q fun k => Real.exp (t * y k))) +
+        Real.log (volume.real (pcell p q fun k => Real.exp (-t * y k))) -
+        2 * Real.log (volume.real (pcell p q fun _ => 1))) / t ^ 2) +
+      β * (-(64 * dPlus H / Real.cosh (2 * t) ^ 2 / 16) + K * (s + β) + D * C₁ * (2 * |(Real.log (volume.real (pcell p q fun k => Real.exp (t * y k))) +
+        Real.log (volume.real (pcell p q fun k => Real.exp (-t * y k))) -
+        2 * Real.log (volume.real (pcell p q fun _ => 1))) / t ^ 2|)) := by
     filter_upwards [small] with t ⟨t0, ts, tm, t160⟩
     have hat : |t| = t := abs_of_pos t0
     have hatn : |-t| = t := by rw [abs_neg, hat]
@@ -127,11 +127,11 @@ theorem exists_energy_second {m M D : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hD : 1 
         have : 64 * dPlus H * t ^ 2 / Real.cosh (2 * t) ^ 2 = 64 * dPlus H / Real.cosh (2 * t) ^ 2 * t ^ 2 := by ring
         rw [this] at h2
         linarith)
-    have hV0 : volume.real (cell p q fun _ => (1 : ℝ)) ≠ 0 := by linarith
+    have hV0 : volume.real (pcell p q fun _ => (1 : ℝ)) ≠ 0 := by linarith
     rw [Real.log_div w1.ne' hV0, Real.log_div w2.ne' hV0] at L
-    set A := Real.log (volume.real (cell p q fun k => Real.exp (t * y k)))
-    set B := Real.log (volume.real (cell p q fun k => Real.exp (-t * y k)))
-    set V := Real.log (volume.real (cell p q fun _ => (1 : ℝ)))
+    set A := Real.log (volume.real (pcell p q fun k => Real.exp (t * y k)))
+    set B := Real.log (volume.real (pcell p q fun k => Real.exp (-t * y k)))
+    set V := Real.log (volume.real (pcell p q fun _ => (1 : ℝ)))
     have t2 : 0 < t ^ 2 := by positivity
     have e1 : |2 * (A - V) + 2 * (B - V)| = 2 * |(A + B - 2 * V) / t ^ 2| * t ^ 2 := by
       rw [abs_div, abs_of_pos t2, show 2 * (A - V) + 2 * (B - V) = 2 * (A + B - 2 * V) by ring, abs_mul, abs_two]

@@ -35,7 +35,7 @@ lemma sand_unitSq_self {ε : ℝ} (hε : 0 ≤ ε) : Sand unitSq unitSq ε where
   upper := (dil_zero unitSq).symm.subset.trans (dil_unitSq_mono hε)
 
 omit [Fintype ι] in
-lemma Near.cell_subset (H : Near p q y s) : cell p q (fun _ => 1) ⊆ unitSq := fun x hx => by
+lemma Near.cell_subset (H : Near p q y s) : pcell p q (fun _ => 1) ⊆ unitSq := fun x hx => by
   obtain ⟨i, hi, hi', -⟩ := H.first
   obtain ⟨j, hj, hj', -⟩ := H.second
   have h1 := hx i
@@ -45,7 +45,7 @@ lemma Near.cell_subset (H : Near p q y s) : cell p q (fun _ => 1) ⊆ unitSq := 
   exact ⟨h1, h2⟩
 
 omit [Fintype ι] in
-lemma Near.sand_unitSq (H : Near p q y s) : Sand unitSq (cell p q fun _ => 1) (8 * s) where
+lemma Near.sand_unitSq (H : Near p q y s) : Sand unitSq (pcell p q fun _ => 1) (8 * s) where
   meas := (isClosed_cell p q _).measurableSet
   lower x hx k := by
     have hx' : |(Real.exp (- -(8 * s)) • x) 0| ≤ 1 ∧ |(Real.exp (- -(8 * s)) • x) 1| ≤ 1 := hx
@@ -99,8 +99,8 @@ lemma cmpConst_nonneg (F : Frm a b c m M) (hD : 1 ≤ D) : 0 ≤ cmpConst m M D 
 /-- **The second difference of the energy of the truncated power of a body close to a square.** -/
 theorem Near.dbl_pow_second (H : Near p q y s) (hs : 64 * s ≤ 5) (F : Frm a b c m M) (hD : 1 ≤ D) (hDM : 16 * M ≤ D) (hβ : 0 < β)
     (hβ1 : β ≤ 1 / 2) (ht0 : 0 ≤ t) (hts : t ≤ s) (h : 16 * (M / m) ^ 2 * t ≤ 1) :
-    dbl (powKer β D a b c) (cell p q fun k => Real.exp (t * y k)) + dbl (powKer β D a b c) (cell p q fun k => Real.exp (-t * y k)) -
-      2 * dbl (powKer β D a b c) (cell p q fun _ => 1) ≤
+    dbl (powKer β D a b c) (pcell p q fun k => Real.exp (t * y k)) + dbl (powKer β D a b c) (pcell p q fun k => Real.exp (-t * y k)) -
+      2 * dbl (powKer β D a b c) (pcell p q fun _ => 1) ≤
       -(16 / Real.pi * (dirInt (a / c) (b / c) t).toReal) + energyConst m M D * (s + β) * t ^ 2 := by
   have hat : |t| = t := abs_of_nonneg ht0
   have h' : 16 * (M / m) ^ 2 * |t| ≤ 1 := by rwa [hat]
@@ -117,7 +117,7 @@ theorem Near.dbl_pow_second (H : Near p q y s) (hs : 64 * s ≤ 5) (F : Frm a b 
   have S0 := secConst_nonneg
   have Kp := ker_trKer (prof_pow hD hβ hβ1) F
   have Kl := ker_trKer (prof_log hD0) F
-  set P := cell p q fun _ => (1 : ℝ) with hP
+  set P := pcell p q fun _ => (1 : ℝ) with hP
   have mP : MeasurableSet P := (isClosed_cell p q _).measurableSet
   have hP2 : ∀ y ∈ P, ‖y‖ ≤ 2 := fun y hy => norm_le_of_unitSq (H.cell_subset hy)
   have hP4 : ∀ y ∈ P, ‖y‖ ≤ 4 := fun y hy => (hP2 y hy).trans (by norm_num)

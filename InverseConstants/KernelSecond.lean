@@ -133,7 +133,7 @@ lemma secConst_nonneg : 0 ≤ secConst := by
   unfold secConst; positivity
 
 omit [Fintype ι] in
-lemma dil_mono_of_cell {r r' : ℝ} (h : r ≤ r') : dil (cell p q fun _ => 1) r ⊆ dil (cell p q fun _ => 1) r' := fun x hx k => by
+lemma dil_mono_of_cell {r r' : ℝ} (h : r ≤ r') : dil (pcell p q fun _ => 1) r ⊆ dil (pcell p q fun _ => 1) r' := fun x hx k => by
   have h1 := hx k
   have e : ∀ r, |p k * (Real.exp (-r) • x) 0 + q k * (Real.exp (-r) • x) 1| = Real.exp (-r) * |p k * x 0 + q k * x 1| := fun r => by
     rw [← abs_of_pos (Real.exp_pos (-r)), ← abs_mul, abs_of_pos (Real.exp_pos (-r))]
@@ -158,13 +158,13 @@ lemma sand (ht : |t| ≤ s) : Sand (pulled p q y 0) (pulled p q y t) (40 * s * |
 
 /-- **The second difference of the double integral.** -/
 theorem dbl_second (ht : |t| ≤ s) (K : Ker f C) (hC : 0 ≤ C) :
-    dbl f (cell p q fun k => Real.exp (t * y k)) + dbl f (cell p q fun k => Real.exp (-t * y k)) - 2 * dbl f (cell p q fun _ => 1) ≤
-      dbl (fun v => f (stretch t v) + f (stretch (-t) v) - 2 * f v) (cell p q fun _ => 1) + secConst * C * s * t ^ 2 := by
+    dbl f (pcell p q fun k => Real.exp (t * y k)) + dbl f (pcell p q fun k => Real.exp (-t * y k)) - 2 * dbl f (pcell p q fun _ => 1) ≤
+      dbl (fun v => f (stretch t v) + f (stretch (-t) v) - 2 * f v) (pcell p q fun _ => 1) + secConst * C * s * t ^ 2 := by
   have hs0 := H.pos
   have hs1 := H.small
   have hh : ∀ v, |f v| ≤ C * ‖v‖ ^ ((5 / 2 : ℝ) - 3) := fun v => by rw [abs_of_nonneg (K.nonneg v)]; exact K.le v
-  have hP0 : pulled p q y 0 = cell p q fun _ => 1 := pulled_zero
-  set P := cell p q fun _ => (1 : ℝ) with hPd
+  have hP0 : pulled p q y 0 = pcell p q fun _ => 1 := pulled_zero
+  set P := pcell p q fun _ => (1 : ℝ) with hPd
   have mP : MeasurableSet P := (isClosed_cell _ _ _).measurableSet
   have P2 : ∀ x ∈ P, ‖x‖ ≤ 2 := fun x hx => norm_le_two_of_coord (H.coord_le (t := 0) (by rwa [hP0]))
   have P4 : ∀ x ∈ P, ‖x‖ ≤ 4 := fun x hx => (P2 x hx).trans (by norm_num)
@@ -192,7 +192,7 @@ theorem dbl_second (ht : |t| ≤ s) (K : Ker f C) (hC : 0 ≤ C) :
     ← ENNReal.ofReal_add (by have := p0 0; rw [hP0] at this; linarith) (by positivity),
     ENNReal.ofReal_le_ofReal_iff (add_nonneg (by have := p0 0; rw [hP0] at this; linarith) (by positivity))] at hrad
   -- each side
-  have side : ∀ σ, |σ| = |t| → dbl f (cell p q fun k => Real.exp (σ * y k)) ≤
+  have side : ∀ σ, |σ| = |t| → dbl f (pcell p q fun k => Real.exp (σ * y k)) ≤
       2 * (∫ x in pulled p q y σ, pot f P x) - dbl f P + dbl (fun v => f (stretch σ v) - f v) P +
         (200 * (layerConst * (9 * ballVol)) + 320 * (ballVol * (layerConst + 9 * ballInt (5 / 2)))) * C * s * t ^ 2 := fun σ hσ => by
     have hσs : |σ| ≤ s := hσ.trans_le ht
@@ -207,7 +207,7 @@ theorem dbl_second (ht : |t| ≤ s) (K : Ker f C) (hC : 0 ≤ C) :
     have m1 : Measurable fun v => f (stretch σ v) - f v := (K.meas.comp (continuous_stretch σ).measurable).sub K.meas
     have b1 := K.abs_stretch_sub_le hC hσ8
     have c1 : 0 ≤ 8 * C * |σ| := by positivity
-    have e1 : dbl f (cell p q fun k => Real.exp (σ * y k)) =
+    have e1 : dbl f (pcell p q fun k => Real.exp (σ * y k)) =
         dbl f (pulled p q y σ) + dbl (fun v => f (stretch σ v) - f v) (pulled p q y σ) := by
       rw [← dbl_add K.meas hh hC m1 b1 c1 (mQ σ) (q4 σ), ← dbl_preimage f _ σ]
       simp only [add_sub_cancel]; rfl

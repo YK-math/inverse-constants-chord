@@ -121,7 +121,7 @@ lemma real_volume_dil (K : Set Plane) (r : ℝ) : volume.real (dil K r) = Real.e
   simpa only [integral_const, smul_eq_mul, mul_one, Measure.real, Measure.restrict_apply_univ] using h1
 
 omit [Fintype ι] in
-lemma real_volume_pulled (t : ℝ) : volume.real (pulled p q y t) = volume.real (cell p q fun k => Real.exp (t * y k)) :=
+lemma real_volume_pulled (t : ℝ) : volume.real (pulled p q y t) = volume.real (pcell p q fun k => Real.exp (t * y k)) :=
   (measurePreserving_stretch t).measureReal_preimage (isClosed_cell p q _).measurableSet.nullMeasurableSet
 
 namespace Near
@@ -130,7 +130,7 @@ variable (H : Near p q y s)
 include H
 
 omit [Fintype ι] in
-lemma volume_zero (hs : 64 * s ≤ 5) : 1 ≤ volume.real (cell p q fun _ => 1) ∧ volume.real (cell p q fun _ => 1) ≤ 4 := by
+lemma volume_zero (hs : 64 * s ≤ 5) : 1 ≤ volume.real (pcell p q fun _ => 1) ∧ volume.real (pcell p q fun _ => 1) ≤ 4 := by
   have e4 : volume.real unitSq = 4 := by rw [Measure.real, volume_unitSq, ENNReal.toReal_ofReal (by norm_num)]
   have f4 : volume unitSq ≠ ⊤ := by rw [volume_unitSq]; exact ENNReal.ofReal_ne_top
   have h2 := measureReal_mono H.cell_subset f4
@@ -155,11 +155,11 @@ lemma volume_zero (hs : 64 * s ≤ 5) : 1 ≤ volume.real (cell p q fun _ => 1) 
 
 omit [Fintype ι] in
 lemma volume_ratio (hs : 64 * s ≤ 5) (ht : |t| ≤ s) :
-    0 < volume.real (cell p q fun k => Real.exp (t * y k)) ∧
-    |2 * Real.log (volume.real (cell p q fun k => Real.exp (t * y k)) / volume.real (cell p q fun _ => 1))| ≤ 160 * s * |t| := by
+    0 < volume.real (pcell p q fun k => Real.exp (t * y k)) ∧
+    |2 * Real.log (volume.real (pcell p q fun k => Real.exp (t * y k)) / volume.real (pcell p q fun _ => 1))| ≤ 160 * s * |t| := by
   have S := H.sand ht
   have hv := (H.volume_zero hs).1
-  have hV0 : 0 < volume.real (cell p q fun _ => 1) := by linarith
+  have hV0 : 0 < volume.real (pcell p q fun _ => 1) := by linarith
   have q4 : ∀ x ∈ pulled p q y t, ‖x‖ ≤ 4 := fun x hx => (norm_le_two_of_coord (H.coord_le hx)).trans (by norm_num)
   have hP2 : ∀ x ∈ pulled p q y 0, ‖x‖ ≤ 2 := fun x hx => norm_le_two_of_coord (H.coord_le hx)
   have hsp := H.pos
@@ -167,8 +167,8 @@ lemma volume_ratio (hs : 64 * s ≤ 5) (ht : |t| ≤ s) :
   have h1 := measureReal_mono S.lower (volume_lt_top q4).ne
   have h2 := measureReal_mono S.upper (volume_lt_top fun x hx => norm_le_of_dil hP2 he hx).ne
   rw [real_volume_dil, pulled_zero, real_volume_pulled] at h1 h2
-  set V := volume.real (cell p q fun k => Real.exp (t * y k))
-  set V₀ := volume.real (cell p q fun _ => (1 : ℝ))
+  set V := volume.real (pcell p q fun k => Real.exp (t * y k))
+  set V₀ := volume.real (pcell p q fun _ => (1 : ℝ))
   have hV : 0 < V := lt_of_lt_of_le (by positivity) h1
   refine ⟨hV, ?_⟩
   have a1 : -(80 * s * |t|) ≤ Real.log (V / V₀) := by
@@ -182,7 +182,7 @@ lemma volume_ratio (hs : 64 * s ≤ 5) (ht : |t| ≤ s) :
 omit [Fintype ι] in
 /-- The energy moves slowly. -/
 lemma abs_dbl_sub_le (hs : 64 * s ≤ 5) (K : Ker f C) (hC : 0 ≤ C) (ht : |t| ≤ s) :
-    |dbl f (cell p q fun k => Real.exp (t * y k)) - dbl f (cell p q fun _ => 1)| ≤
+    |dbl f (pcell p q fun k => Real.exp (t * y k)) - dbl f (pcell p q fun _ => 1)| ≤
       C * (8 * (ballInt (5 / 2) * ballVol) + 5 * (ballVol * (layerConst + 9 * ballInt (5 / 2)))) * |t| := by
   have hsp := H.pos
   have ht8 : |t| ≤ 1 / 8 := by linarith
@@ -193,25 +193,25 @@ lemma abs_dbl_sub_le (hs : 64 * s ≤ 5) (K : Ker f C) (hC : 0 ≤ C) (ht : |t| 
   have hh : ∀ v, |f v| ≤ C * ‖v‖ ^ ((5 / 2 : ℝ) - 3) := fun v => by rw [abs_of_nonneg (K.nonneg v)]; exact K.le v
   have q4 : ∀ x ∈ pulled p q y t, ‖x‖ ≤ 4 := fun x hx => (norm_le_two_of_coord (H.coord_le hx)).trans (by norm_num)
   have mQ : MeasurableSet (pulled p q y t) := (isClosed_pulled p q y t).measurableSet
-  have mP : MeasurableSet (cell p q fun _ => (1 : ℝ)) := (isClosed_cell p q _).measurableSet
-  have hP2 : ∀ x ∈ cell p q fun _ => (1 : ℝ), ‖x‖ ≤ 2 := fun x hx => norm_le_of_unitSq (H.cell_subset hx)
+  have mP : MeasurableSet (pcell p q fun _ => (1 : ℝ)) := (isClosed_cell p q _).measurableSet
+  have hP2 : ∀ x ∈ pcell p q fun _ => (1 : ℝ), ‖x‖ ≤ 2 := fun x hx => norm_le_of_unitSq (H.cell_subset hx)
   have he0 : 0 ≤ 40 * s * |t| := by positivity
   have he : 40 * s * |t| ≤ 5 / 8 := by nlinarith
   have S := H.sand ht
   rw [pulled_zero] at S
-  have S0 : Sand (cell p q fun _ => (1 : ℝ)) (cell p q fun _ => 1) (40 * s * |t|) :=
+  have S0 : Sand (pcell p q fun _ => (1 : ℝ)) (pcell p q fun _ => 1) (40 * s * |t|) :=
     ⟨mP, fun x hx => by have := dil_mono_of_cell (by linarith) hx (r' := 0); rwa [dil_zero] at this,
       fun x hx => dil_mono_of_cell he0 (by rwa [dil_zero])⟩
   have m1 : Measurable fun v => f (stretch t v) - f v := (K.meas.comp (continuous_stretch t).measurable).sub K.meas
   have b1 := K.abs_stretch_sub_le hC ht8
   have c1 : 0 ≤ 8 * C * |t| := by positivity
-  have e1 : dbl f (cell p q fun k => Real.exp (t * y k)) =
+  have e1 : dbl f (pcell p q fun k => Real.exp (t * y k)) =
       dbl f (pulled p q y t) + dbl (fun v => f (stretch t v) - f v) (pulled p q y t) := by
     rw [← dbl_add K.meas hh hC m1 b1 c1 mQ q4, ← dbl_preimage f _ t]
     simp only [add_sub_cancel]; rfl
   have d1 := abs_double_sub_le mP hP2 (S0.lower.trans S0.upper) he0 he S S0 K.meas hh hC
   have d2 := abs_dbl_le mQ q4 m1 c1 b1
-  have d1' : |dbl f (pulled p q y t) - dbl f (cell p q fun _ => 1)| ≤ C * (ballVol * (layerConst + 9 * ballInt (5 / 2))) * (40 * s * |t|) := d1
+  have d1' : |dbl f (pulled p q y t) - dbl f (pcell p q fun _ => 1)| ≤ C * (ballVol * (layerConst + 9 * ballInt (5 / 2))) * (40 * s * |t|) := d1
   have d3 : C * (ballVol * (layerConst + 9 * ballInt (5 / 2))) * (40 * s * |t|) ≤ C * (ballVol * (layerConst + 9 * ballInt (5 / 2))) * (5 * |t|) := by
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     nlinarith
