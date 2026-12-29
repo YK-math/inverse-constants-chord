@@ -14,3 +14,8 @@ public import InverseConstants.ChordGrowth
 public import InverseConstants.EdgeGrowth
 public import InverseConstants.CurvForm
 public import InverseConstants.Interp
+public import InverseConstants.Neighbour
+public import InverseConstants.InterpEnergy
+public import InverseConstants.FarEnd
+public import InverseConstants.PolarSum
+public import InverseConstants.ChordAverage

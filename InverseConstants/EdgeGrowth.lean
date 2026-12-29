@@ -41,6 +41,17 @@ lemma measurable_chord_pt {K : Set Plane} (hK : IsBody K) (i : ι) (a : ι → �
     exact continuous_snd.prodMk ((continuous_unitVec.comp continuous_snd).inner (h.comp continuous_fst))
   exact ((measurable_chord hK.compact.measurableSet).comp h1.measurable).pow_const r
 
+lemma weight_edge_nonneg (hP : IsPolygon u c) (hα : ∀ k, (α k : Dir) = u k) {i : ι} {β₁ β₂ : ℝ} (hβ : β₁ < β₂)
+    (hE : ∀ X, pt α i c X ∈ wulff u c ↔ X ∈ Icc β₁ β₂) {b : Dir → ℝ} (hb : Continuous b) (hb1 : b (u i) = 1)
+    (hb0 : ∀ j, j ≠ i → b (u j) = 0) {q : ℝ} (hq : 1 ≤ q) :
+    0 ≤ ∫ p in lines (wulff u c), rate q (wulff u c) b p := by
+  rw [integral_rate_edge hP hα hβ hE hb hb1 hb0 hq]
+  have := sub_nonneg.2 hβ.le
+  have h2 : 0 ≤ ∫ θ in Ioc 0 Real.pi, ∫ σ in Ioo (0 : ℝ) 1, chord (wulff u c) θ
+      (inner ℝ (unitVec θ) (pt α i c (β₁ + σ * (β₂ - β₁)))) ^ (q - 1) :=
+    integral_nonneg fun θ => integral_nonneg fun σ => Real.rpow_nonneg (chord_nonneg _ _ _) _
+  positivity
+
 /-- The weight of an edge as an integral over the edge and over all directions. -/
 lemma ofReal_weight_edge (hP : IsPolygon u c) (hα : ∀ k, (α k : Dir) = u k) {i : ι} {β₁ β₂ : ℝ} (hβ : β₁ < β₂)
     (hE : ∀ X, pt α i c X ∈ wulff u c ↔ X ∈ Icc β₁ β₂) {b : Dir → ℝ} (hb : Continuous b) (hb1 : b (u i) = 1)
@@ -106,7 +117,7 @@ theorem weight_growth (hP : IsPolygon u c) (hα : ∀ k, (α k : Dir) = u k) {i 
     ENNReal.ofReal (2 * q * Real.exp (c i)) *
       ((∫⁻ p in Ioo (-bnd (kap α i) (fun k => -muu α i k) i jm c) (bnd (kap α i) (muu α i) i jp c) ×ˢ Ioc 0 Real.pi, G p) +
         m * ENNReal.ofReal (Real.exp (c jp) * v jp / |muu α i jp| + Real.exp (c jm) * v jm / |muu α i jm|)) ≤
-      ENNReal.ofReal W' := by
+      ENNReal.ofReal W' ∧ 0 ≤ W' := by
   have hinj := hP.injective
   have C := config_of_polygon hP hinj hα i
   set I := Ioc 0 Real.pi
@@ -136,7 +147,7 @@ theorem weight_growth (hP : IsPolygon u c) (hα : ∀ k, (α k : Dir) = u k) {i 
     rw [abs_neg] at this
     rw [← e1]; simp only [hβ₁, hct]; linarith
   have hbd : ∀ t, IsBody (wulff u (ct t)) := fun t => isBody_all hP.bounded _
-  have rep : ∀ᶠ t in 𝓝[≥] (0 : ℝ), (∀ X, pt α i c X ∈ wulff u (ct t) ↔ X ∈ Icc (β₁ t) (β₂ t)) ∧ (β₁ t < β₂ t → ENNReal.ofReal (W t) = ENNReal.ofReal (2 * q * Real.exp (c i)) *
+  have rep : ∀ᶠ t in 𝓝[≥] (0 : ℝ), (∀ X, pt α i c X ∈ wulff u (ct t) ↔ X ∈ Icc (β₁ t) (β₂ t)) ∧ (β₁ t < β₂ t → 0 ≤ W t) ∧ (β₁ t < β₂ t → ENNReal.ofReal (W t) = ENNReal.ofReal (2 * q * Real.exp (c i)) *
       ∫⁻ p in Ioo (β₁ t) (β₂ t) ×ˢ I, ENNReal.ofReal (f t p)) := by
     have cont' : Tendsto ct (𝓝[≥] 0) (𝓝 c) := by
       have : Continuous ct := by fun_prop
@@ -145,14 +156,14 @@ theorem weight_growth (hP : IsPolygon u c) (hα : ∀ k, (α k : Dir) = u k) {i 
       cont'.eventually (eventually_first hm)] with t h1 h2 h3
     have hE : ∀ X, pt α i (ct t) X ∈ wulff u (ct t) ↔ X ∈ Icc (β₁ t) (β₂ t) := fun X =>
       pt_mem_iff hα (fun j hj => C.μ0 j hj) hjp hjm h2 h3
-    refine ⟨fun X => by rw [← hpt t]; exact hE X, fun h4 => ?_⟩
+    refine ⟨fun X => by rw [← hpt t]; exact hE X, fun h4 => weight_edge_nonneg h1 hα h4 hE hb hb1 hb0 hq, fun h4 => ?_⟩
     have := ofReal_weight_edge h1 hα h4 hE hb hb1 hb0 hq
     rw [hpt] at this
     have e : ct t i = c i := by simp [hct, hvi]
     rw [e] at this
     exact this
   have hE0 := (mem_of_mem_nhdsWithin (mem_Ici.2 le_rfl) rep).1
-  have rep0 := (mem_of_mem_nhdsWithin (mem_Ici.2 le_rfl) rep).2 lt0
+  have rep0 := (mem_of_mem_nhdsWithin (mem_Ici.2 le_rfl) rep).2.2 lt0
   rw [ct0] at hE0
   have f0 : ∀ t p, 0 ≤ f t p := fun t p => Real.rpow_nonneg (chord_nonneg _ _ _) _
   have mf : ∀ t, Measurable (f t) := fun t => measurable_chord_pt (hbd t) i c _
@@ -162,16 +173,11 @@ theorem weight_growth (hP : IsPolygon u c) (hα : ∀ k, (α k : Dir) = u k) {i 
     rw [ct0]; exact wulff_grow hv ht.le
   have W0 : 0 ≤ W 0 := by
     simp only [hWdef, ct0]
-    rw [integral_rate_edge hP hα lt0 hE0 hb hb1 hb0 hq]
-    have := sub_nonneg.2 lt0.le
-    have h2 : 0 ≤ ∫ θ in I, ∫ σ in Ioo (0 : ℝ) 1, chord (wulff u c) θ
-        (inner ℝ (unitVec θ) (pt α i c (β₁ 0 + σ * (β₂ 0 - β₁ 0)))) ^ (q - 1) :=
-      integral_nonneg fun θ => integral_nonneg fun σ => Real.rpow_nonneg (chord_nonneg _ _ _) _
-    positivity
+    exact weight_edge_nonneg hP hα lt0 hE0 hb hb1 hb0 hq
   set D : ℝ → ℝ × ℝ → ℝ≥0∞ := fun t p => ENNReal.ofReal ((f t p - f 0 p) / t) with hD
   have step : ∀ᶠ t in 𝓝[>] (0 : ℝ), ENNReal.ofReal (2 * q * Real.exp (c i)) *
       ((∫⁻ p in Ioo (β₁ 0) (β₂ 0) ×ˢ I, D t p) + m * ENNReal.ofReal A) ≤ ENNReal.ofReal ((W t - W 0) / t) := by
-    filter_upwards [rep.filter_mono (nhdsWithin_mono _ Ioi_subset_Ici_self), hΨ, self_mem_nhdsWithin] with t ⟨h0, h1⟩ h2 ht
+    filter_upwards [rep.filter_mono (nhdsWithin_mono _ Ioi_subset_Ici_self), hΨ, self_mem_nhdsWithin] with t ⟨h0, _, h1⟩ h2 ht
     have ht : 0 < t := ht
     have g2 := grow2 t
     have g1 := grow1 t
@@ -229,6 +235,23 @@ theorem weight_growth (hP : IsPolygon u c) (hα : ∀ k, (α k : Dir) = u k) {i 
       have hi : inner ℝ (unitVec (α i)) (pt α i c p.1) = Real.exp (c i) := by rw [inner_pt]; simp [kap, muu]
       have := le_liminf_rpow hℓ g0 (by linarith : 0 ≤ q - 1) (chord_growth hα hv hvi hx hi h2 hk) hst
       simpa only [hD, hf, ct0] using this
+  have nn : 0 ≤ W' := by
+    refine ge_of_tendsto (hW.tendsto_slope_zero_right) ?_
+    filter_upwards [rep.filter_mono (nhdsWithin_mono _ Ioi_subset_Ici_self), self_mem_nhdsWithin] with t ⟨_, h1, h2⟩ ht
+    have ht : 0 < t := ht
+    have g2 := grow2 t
+    have g1 := grow1 t
+    have p2 : 0 ≤ t * (Real.exp (c jp) * v jp / |muu α i jp|) := by have := hv jp; positivity
+    have p1 : 0 ≤ t * (Real.exp (c jm) * v jm / |muu α i jm|) := by have := hv jm; positivity
+    have h3 : ENNReal.ofReal (W 0) ≤ ENNReal.ofReal (W t) := by
+      rw [h2 (by linarith), rep0]
+      refine mul_le_mul' le_rfl ?_
+      refine lintegral_mono' (Measure.restrict_mono (prod_mono_left (Ioo_subset_Ioo (by linarith) (by linarith))) le_rfl)
+        fun p => ENNReal.ofReal_le_ofReal (fmono t ht p)
+    have h4 := (ENNReal.ofReal_le_ofReal_iff (h1 (by linarith))).1 h3
+    simp only [zero_add, smul_eq_mul]
+    exact mul_nonneg (inv_nonneg.2 ht.le) (sub_nonneg.2 h4)
+  refine ⟨?_, nn⟩
   have mono : Monotone fun y : ℝ≥0∞ => ENNReal.ofReal (2 * q * Real.exp (c i)) * (y + m * ENNReal.ofReal A) :=
     fun x y h => by dsimp only; gcongr
   have hc : Continuous fun y : ℝ≥0∞ => ENNReal.ofReal (2 * q * Real.exp (c i)) * (y + m * ENNReal.ofReal A) :=
