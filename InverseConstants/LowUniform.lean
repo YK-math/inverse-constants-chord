@@ -212,11 +212,11 @@ theorem ThinLowBound.lowTerm_le (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkow
   have hq3 := hq.resolve_right (not_le.2 hq2)
   exact h (q - 1) (expProj q) (by rw [expProj_eq hm]; ring) (by linarith [hm.1]) (by linarith) κ hκ hκ1
 
-/-- **The lower bound for a law near the two ends.** -/
-theorem ThinLowBound.ends_le (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4)
+/-- The lower bound for the mean of the best constants of the single exponents. -/
+theorem ThinLowBound.ends_le_integral (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4)
     (h : ThinLowBound m) (hm : 0 < m) (hm1 : m ≤ 2 / Real.pi) (hε : 0 < ε) :
     ∃ e₀ > 0, ∀ P : ExpLaw, (∀ᵐ q ∂P.law, q ≤ 1 + e₀ ∨ 3 - e₀ ≤ q) → ∀ κ, 0 < κ → κ ≤ 1 / √2 →
-      (1 - ε) * (highTerm P (sideRatio κ) + Real.pi / 2 * m * lowTerm P (sideRatio κ)) ≤ bestConst P κ := by
+      (1 - ε) * (highTerm P (sideRatio κ) + Real.pi / 2 * m * lowTerm P (sideRatio κ)) ≤ ∫ q, bestConst (ExpLaw.single (expProj q)) κ ∂P.law := by
   have s2 : (1 : ℝ) / √2 < 1 := by
     rw [div_lt_one (by positivity)]; exact Real.lt_sqrt_of_sq_lt (by norm_num)
   obtain ⟨e₁, he₁, l⟩ := h.lowTerm_le hBM h4 hm hm1 hε
@@ -228,10 +228,19 @@ theorem ThinLowBound.ends_le (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski
   have i := integrable_bestConst hBM P hκ.le (by linarith)
   have a := l P (hP.mono fun q hq => hq.imp (fun h => by linarith) fun h => by linarith) κ hκ hκ1
   have b := r P (hP.mono fun q hq => hq.imp (fun h => by linarith) fun h => by linarith) κ hκ hκ1
-  refine le_trans ?_ (integral_bestConst_le hBM P hκ.le (by linarith))
   rw [← integral_add_compl measurableSet_Ici i, compl_Ici]
   calc _ = (1 - ε) * highTerm P (sideRatio κ) + (1 - ε) * (Real.pi / 2 * m) * lowTerm P (sideRatio κ) := by ring
     _ ≤ _ := add_le_add b a
+
+/-- **The lower bound for a law near the two ends.** -/
+theorem ThinLowBound.ends_le (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4)
+    (h : ThinLowBound m) (hm : 0 < m) (hm1 : m ≤ 2 / Real.pi) (hε : 0 < ε) :
+    ∃ e₀ > 0, ∀ P : ExpLaw, (∀ᵐ q ∂P.law, q ≤ 1 + e₀ ∨ 3 - e₀ ≤ q) → ∀ κ, 0 < κ → κ ≤ 1 / √2 →
+      (1 - ε) * (highTerm P (sideRatio κ) + Real.pi / 2 * m * lowTerm P (sideRatio κ)) ≤ bestConst P κ := by
+  have s2 : (1 : ℝ) / √2 < 1 := by
+    rw [div_lt_one (by positivity)]; exact Real.lt_sqrt_of_sq_lt (by norm_num)
+  obtain ⟨e₀, he₀, l⟩ := h.ends_le_integral hBM h4 hm hm1 hε
+  exact ⟨e₀, he₀, fun P hP κ hκ hκ1 => (l P hP κ hκ hκ1).trans (integral_bestConst_le hBM P hκ.le (by linarith))⟩
 
 /-- **The order of the best constant for all laws near the two ends and all ratios.** -/
 theorem exists_bestConst_ends_order (hBM : ∀ q ∈ Icc (1 : ℝ) 3, LogBrunnMinkowski q) (h4 : VolumeLogBrunnMinkowski 4) :
