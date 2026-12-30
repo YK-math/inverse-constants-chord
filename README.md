@@ -94,6 +94,13 @@ The law `ν` is known in all theorems except the last one, which only shows that
 - Y. Liu, X. Lu and Q. Sun, *A unified approach to logarithmic Brunn–Minkowski inequalities and logarithmic Minkowski problems for
   geometric functionals* ([arXiv:2611.33043](https://arxiv.org/abs/2611.33043)), Theorem 1.2: the hypothesis for `1 < q < 3`.
 
+**Novelty** is not established. A limited web search in December 2026 did not find an earlier statement of `threeInfima`. MathSciNet and
+zbMATH were not searched, and no claim of priority is made.
+
+**Earlier formalizations.** A keyword search of the Palomar registry on 30 December 2026 found no entry on chord measures, cone-volume
+measures, or the logarithmic Brunn–Minkowski inequality. Other repositories were not searched systematically. This development imports only
+Mathlib.
+
 ## Method
 
 - **Concentration on two normals.** On a polygon the second variation is a positive semidefinite form. At a minimizer among the
@@ -130,9 +137,9 @@ The proofs use only the axioms `propext`, `Quot.sound`, and `Classical.choice`; 
 
 Author and maintainer: Yoshitsugu Kojima ([ORCID 0009-0001-7629-4055](https://orcid.org/0009-0001-7629-4055)).
 
-The informal statements and proofs come from unpublished notes that were generated with AI systems at the request of the author.
-Claude Opus 5.6 (Anthropic) wrote the Lean statements and proofs and prepared this repository. No human expert has reviewed the
-work, and it has not been peer reviewed.
+The informal statements and proofs come from unpublished notes that were generated with the AI system GPT-6.3 Astra at the request of the
+author. Claude Opus 5.6 (Anthropic) wrote the Lean statements and proofs, which differ from the notes in several places, and prepared this
+repository. No human expert has reviewed the work, and it has not been peer reviewed.
 
 ## Licence
 

@@ -25,8 +25,9 @@ sources:
     type: original-proof
     relationship: other
     note: >-
-      The result has not been presented elsewhere. Unpublished, unrefereed notes of the maintainer, generated with AI
-      systems. The compared statements are the equality of three infima and the dependence of the constant on the law. The
+      The result has not been presented elsewhere. Unpublished, unrefereed notes of the maintainer, generated with the
+      AI system GPT-6.3 Astra. Novelty is not established. The compared statements are the equality of three infima and the
+      dependence of the constant on the law. The
       library also contains the comparison of different laws, the asymptotic statements and the stability estimates, some of
       them under a second hypothesis (the logarithmic Brunn-Minkowski inequality for volumes in dimension four). The sharp
       shift below the critical ratio is not formalized.
@@ -68,13 +69,17 @@ status:
 automation:
   methods:
     - method: agent
+      models: ["GPT-6.3 Astra"]
+      tool_setup: >-
+        Unpublished informal notes with the statements and proofs from which this work started
+    - method: agent
       models: ["Claude Opus 5.6"]
       framework: "Claude Code"
       tool_setup: >-
         Lean definitions, statements, and proofs; preparation of the Challenge, Solution, and metadata files
   notes: >-
-    The informal notes, the Lean code, and this documentation were produced primarily by AI systems at the request of the
-    maintainer. No human expert has checked them.
+    The informal notes were generated with GPT-6.3 Astra. The Lean code and this documentation were produced by Claude Opus 5.6.
+    Both worked at the request of the maintainer. No human expert has checked them.
 
 fidelity:
   divergences: >-
