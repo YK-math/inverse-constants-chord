@@ -26,8 +26,10 @@ sources:
     relationship: other
     note: >-
       The result has not been presented elsewhere. Unpublished, unrefereed notes of the maintainer, generated with AI
-      systems. Only the equality of three infima and the dependence of the constant on the law are formalized here; the
-      comparison of different laws and the asymptotic statements of the notes are not.
+      systems. The compared statements are the equality of three infima and the dependence of the constant on the law. The
+      library also contains the comparison of different laws, the asymptotic statements and the stability estimates, some of
+      them under a second hypothesis (the logarithmic Brunn-Minkowski inequality for volumes in dimension four). The sharp
+      shift below the critical ratio is not formalized.
   - title: "Chord measures in integral geometry and their Minkowski problems"
     type: paper
     relationship: background
@@ -56,8 +58,9 @@ status:
   scope: >-
     Partial formalization. The logarithmic Brunn-Minkowski inequality for chord integrals of all exponents in [1, 3] is an
     explicit hypothesis (LogBrunnMinkowski) of threeInfima, bestConst_mul_le_pairing, bestConst_concave,
-    integrable_bestConst and integral_bestConst_le. The other compared theorems have no such hypothesis. Positivity and
-    asymptotics of the constant and the comparison of different laws are not formalized.
+    integrable_bestConst and integral_bestConst_le. The other compared theorems have no such hypothesis. The library contains
+    further theorems on the size of the constant that are not compared; some of them have a second explicit hypothesis,
+    VolumeLogBrunnMinkowski 4.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []

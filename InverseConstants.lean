@@ -2,6 +2,9 @@ module
 
 public import InverseConstants.Area
 public import InverseConstants.AreaDegree
+public import InverseConstants.AreaDual
+public import InverseConstants.AreaForm
+public import InverseConstants.AreaLimit
 public import InverseConstants.AreaUpper
 public import InverseConstants.BandCore
 public import InverseConstants.BodySecond
@@ -18,6 +21,7 @@ public import InverseConstants.CellWeight
 public import InverseConstants.Cells
 public import InverseConstants.Chord
 public import InverseConstants.ChordAverage
+public import InverseConstants.ChordDual
 public import InverseConstants.ChordGrowth
 public import InverseConstants.Compare
 public import InverseConstants.CompareLower
@@ -26,6 +30,10 @@ public import InverseConstants.Comparison
 public import InverseConstants.Concrete
 public import InverseConstants.ConeChord
 public import InverseConstants.Corner
+public import InverseConstants.CoverTwo
+public import InverseConstants.Critical
+public import InverseConstants.CubeLocal
+public import InverseConstants.CubeTime
 public import InverseConstants.CurvForm
 public import InverseConstants.CutSquare
 public import InverseConstants.Defs
@@ -37,12 +45,14 @@ public import InverseConstants.DiskLower
 public import InverseConstants.DiskPotential
 public import InverseConstants.DiskValue
 public import InverseConstants.Dominate
+public import InverseConstants.DualNorm
 public import InverseConstants.Edge
 public import InverseConstants.EdgeGrowth
 public import InverseConstants.EdgeInt
 public import InverseConstants.EdgeLength
 public import InverseConstants.EdgeLower
 public import InverseConstants.EdgeLowerSum
+public import InverseConstants.EndLaw
 public import InverseConstants.Endpoint
 public import InverseConstants.EnergySecond
 public import InverseConstants.Face
@@ -81,6 +91,7 @@ public import InverseConstants.LogCompare
 public import InverseConstants.LogEnergy
 public import InverseConstants.LogLip
 public import InverseConstants.LogSquare
+public import InverseConstants.LowApply
 public import InverseConstants.LowCell
 public import InverseConstants.LowFull
 public import InverseConstants.LowGamma
@@ -91,12 +102,14 @@ public import InverseConstants.LowPert
 public import InverseConstants.LowPolygon
 public import InverseConstants.LowRadial
 public import InverseConstants.LowScalar
+public import InverseConstants.LowSharp
 public import InverseConstants.LowSquare
 public import InverseConstants.LowTail
 public import InverseConstants.LowUniform
 public import InverseConstants.Lower
 public import InverseConstants.LowerEnd
 public import InverseConstants.MeanExample
+public import InverseConstants.MiddleGain
 public import InverseConstants.MixLog
 public import InverseConstants.Mixture
 public import InverseConstants.Moments
@@ -105,6 +118,7 @@ public import InverseConstants.NearDisk
 public import InverseConstants.NearDiskLaw
 public import InverseConstants.NearDiskLimit
 public import InverseConstants.NearDiskUpper
+public import InverseConstants.NearEdge
 public import InverseConstants.NearOne
 public import InverseConstants.NearOneCurv
 public import InverseConstants.Neighbour
@@ -118,6 +132,7 @@ public import InverseConstants.NetSlice
 public import InverseConstants.NormForm
 public import InverseConstants.Numer
 public import InverseConstants.Observation
+public import InverseConstants.Octagon
 public import InverseConstants.OneExponentBound
 public import InverseConstants.OneExponentUpper
 public import InverseConstants.PairMean
@@ -131,14 +146,18 @@ public import InverseConstants.Polygon
 public import InverseConstants.PolygonGrad
 public import InverseConstants.PrekopaLeindler
 public import InverseConstants.RadialPert
+public import InverseConstants.RayBound
 public import InverseConstants.RayCurv
 public import InverseConstants.RayCut
 public import InverseConstants.RayDeriv
+public import InverseConstants.RayGain
 public import InverseConstants.RayHolder
 public import InverseConstants.RayInt
 public import InverseConstants.RayMain
 public import InverseConstants.RayMix
 public import InverseConstants.RaySlice
+public import InverseConstants.RaySpread
+public import InverseConstants.RayTrunc
 public import InverseConstants.RayVar
 public import InverseConstants.RayWeight
 public import InverseConstants.RectValue
@@ -148,6 +167,10 @@ public import InverseConstants.RestTotal
 public import InverseConstants.Round
 public import InverseConstants.ScaleGain
 public import InverseConstants.SecondDiff
+public import InverseConstants.SeenDir
+public import InverseConstants.SeenEdge
+public import InverseConstants.ShapeArea
+public import InverseConstants.ShapeDist
 public import InverseConstants.SliceArea
 public import InverseConstants.SliceBody
 public import InverseConstants.SliceCompare
@@ -168,6 +191,7 @@ public import InverseConstants.SqNet
 public import InverseConstants.SqProfile
 public import InverseConstants.SquareHom
 public import InverseConstants.SquareLog
+public import InverseConstants.Stability
 public import InverseConstants.Stretch
 public import InverseConstants.StretchInt
 public import InverseConstants.StretchSecond
@@ -177,6 +201,7 @@ public import InverseConstants.ThinCompare
 public import InverseConstants.ThinFrame
 public import InverseConstants.ThinLower
 public import InverseConstants.ThinMix
+public import InverseConstants.ThreeNormal
 public import InverseConstants.TrigBody
 public import InverseConstants.TrigInt
 public import InverseConstants.TrigMass
